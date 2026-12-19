@@ -4690,3 +4690,1601 @@ h2.display {
     inset: -6% -6% -6% -14%;
   }
 }
+
+/* ==========================================================================
+   THEME v4 — "Obsidian"
+   A black-first palette: ink blacks, graphite slabs, silver type, one warm
+   champagne-metal accent and steel highlights. Replaces the multicolor prism
+   pass; the hero WebGL backdrop block above is intentionally untouched.
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* Blacks + graphites */
+  --obsidian: #040405;
+  --black: #070708;
+  --black-2: #0b0b0d;
+  --graphite: #111114;
+  --graphite-2: #17171b;
+  --graphite-3: #1f1f24;
+  --steel: #2c2c33;
+  --hairline: rgba(255, 255, 255, 0.08);
+  --hairline-2: rgba(255, 255, 255, 0.14);
+  --hairline-3: rgba(255, 255, 255, 0.22);
+
+  /* Silver type */
+  --silver: #f3f3f5;
+  --silver-2: #d6d7dd;
+  --silver-3: #a7a9b4;
+  --silver-4: #777986;
+  --graphite-text: #8b8d99;
+
+  /* One metal accent (champagne gold) + a cool steel highlight */
+  --gold: #d9b46a;
+  --gold-hi: #f0d391;
+  --gold-deep: #a8842f;
+  --steel-hi: #9fb4c9;
+  --mint: #7fd6b4;
+  --warn: #ff7a68;
+
+  /* Remap the legacy token names so everything above this block inherits
+     the black theme without needing a rewrite. */
+  --paper: var(--obsidian);
+  --paper-2: var(--black-2);
+  --paper-3: var(--graphite);
+  --ink: var(--black);
+  --ink-2: #050506;
+  --ink-3: var(--graphite);
+  --muted: var(--silver-3);
+  --muted-dark: var(--graphite-text);
+  --line: var(--hairline);
+  --line-strong: var(--hairline-2);
+  --line-dark: var(--hairline);
+  --cream: var(--silver);
+  --ember: var(--gold);
+  --ember-bright: var(--gold-hi);
+  --ember-deep: var(--gold);
+  --rose: #c9a48f;
+  --violet: #9c94b8;
+  --aqua: var(--mint);
+  --sky: var(--steel-hi);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 40px 80px -48px rgba(0, 0, 0, 0.95);
+
+  --holo-ember: var(--gold);
+  --holo-gold: var(--gold-hi);
+  --holo-rose: #c9a48f;
+  --holo-mint: var(--mint);
+  --holo-sky: var(--steel-hi);
+  --holo-violet: #9c94b8;
+  --holo-cream: #e9e9ee;
+}
+
+html {
+  background: var(--obsidian);
+}
+
+body {
+  background:
+    radial-gradient(1200px 800px at 78% -10%, rgba(217, 180, 106, 0.07), transparent 62%),
+    radial-gradient(1000px 700px at -6% 30%, rgba(159, 180, 201, 0.05), transparent 64%),
+    radial-gradient(900px 640px at 100% 70%, rgba(217, 180, 106, 0.04), transparent 68%),
+    var(--obsidian);
+  color: var(--silver);
+}
+
+::selection {
+  background: var(--gold-hi);
+  color: #0a0a0b;
+}
+
+/* Subtle film grain on black, a touch quieter than before. */
+body::after {
+  opacity: 0.035;
+}
+
+/* Scrollbar (WebKit) to match the slab. */
+::-webkit-scrollbar {
+  width: 11px;
+}
+::-webkit-scrollbar-track {
+  background: var(--obsidian);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--steel);
+  border-radius: 99px;
+  border: 3px solid var(--obsidian);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3d3d46;
+}
+
+/* ---- Typography & accent recolour ---- */
+
+.hero h1 {
+  text-shadow: 0 2px 34px rgba(0, 0, 0, 0.7);
+}
+
+.hero h1 em {
+  background: linear-gradient(98deg, var(--gold-hi) 0%, var(--gold) 38%, #cdb998 66%, var(--steel-hi) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.display em {
+  background: linear-gradient(98deg, var(--gold-hi) 0%, var(--gold) 48%, #c5b28f 78%, var(--steel-hi) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.on-dark .display em {
+  background-image: linear-gradient(98deg, var(--gold-hi) 0%, var(--gold) 52%, var(--steel-hi) 100%);
+}
+
+.eyebrow {
+  color: var(--silver-3);
+}
+
+.eyebrow::before {
+  background: linear-gradient(90deg, var(--gold), transparent);
+}
+
+.section-head {
+  border-top-color: transparent;
+  color: var(--silver-4);
+}
+
+.section-head .idx {
+  color: var(--silver);
+}
+
+.section-head .idx i {
+  color: var(--gold);
+}
+
+/* ---- Hero: keep the WebGL backdrop, retemper the overlays to gold/steel ---- */
+
+.hero-backdrop-fade {
+  background:
+    linear-gradient(180deg, rgba(4, 4, 5, 0.55) 0%, rgba(4, 4, 5, 0) 26%),
+    linear-gradient(180deg, rgba(4, 4, 5, 0) 52%, var(--obsidian) 100%);
+}
+
+.hero-copy::before {
+  background: radial-gradient(62% 62% at 40% 50%, rgba(4, 4, 5, 0.78), rgba(4, 4, 5, 0) 74%);
+}
+
+.hero::after {
+  background: linear-gradient(90deg, transparent, rgba(217, 180, 106, 0.55) 22%, rgba(240, 211, 145, 0.6) 48%, rgba(159, 180, 201, 0.4) 76%, transparent);
+  opacity: 0.5;
+}
+
+.availability {
+  background: rgba(8, 8, 9, 0.6);
+  border-color: var(--hairline-2);
+  color: var(--silver-2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 26px -18px rgba(0, 0, 0, 0.9);
+}
+
+.availability .dot {
+  background: var(--mint);
+  box-shadow: 0 0 0 0 rgba(127, 214, 180, 0.5), 0 0 10px rgba(127, 214, 180, 0.8);
+}
+
+.hero-lede {
+  color: var(--silver-3);
+}
+
+.hero-lede strong {
+  color: var(--silver);
+}
+
+.hero-actions .btn:not(.btn--ghost) {
+  background: linear-gradient(100deg, var(--gold-hi) 0%, var(--gold) 56%, #b9954a 100%);
+  color: #0a0a0b;
+  border-color: transparent;
+  box-shadow: 0 18px 38px -18px rgba(217, 180, 106, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.hero-actions .btn:not(.btn--ghost):hover {
+  background: linear-gradient(100deg, #fbe4ab 0%, var(--gold-hi) 56%, var(--gold) 100%);
+  color: #0a0a0b;
+  box-shadow: 0 22px 46px -18px rgba(240, 211, 145, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.hero-actions .btn--ghost {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--hairline-2);
+}
+
+.hero-actions .btn--ghost:hover {
+  background: var(--silver);
+  border-color: var(--silver);
+  color: #0a0a0b;
+}
+
+.hero-meta {
+  border-top-color: var(--hairline);
+}
+
+.hero-meta .k {
+  color: var(--silver-4);
+}
+
+.hero-meta .v {
+  color: var(--silver);
+}
+
+/* Portrait chrome: brass rim instead of rainbow */
+
+.portrait-stage::before {
+  background: linear-gradient(150deg, var(--gold) 0%, #8a6f33 34%, #3a3a44 70%, #16161a 100%);
+}
+
+.hero-visual:hover .portrait-stage::before {
+  background: linear-gradient(135deg, var(--gold-hi) 0%, var(--gold) 34%, #5c5140 66%, #26262c 100%);
+}
+
+.portrait-aurora::before {
+  background:
+    radial-gradient(circle at 30% 30%, rgba(217, 180, 106, 0.75), transparent 58%),
+    radial-gradient(circle at 74% 62%, rgba(159, 180, 201, 0.6), transparent 60%),
+    radial-gradient(circle at 50% 90%, rgba(127, 214, 180, 0.32), transparent 62%);
+}
+
+.portrait-aurora::after {
+  background:
+    radial-gradient(circle at 70% 24%, rgba(240, 211, 145, 0.45), transparent 58%),
+    radial-gradient(circle at 22% 70%, rgba(140, 150, 170, 0.45), transparent 60%);
+}
+
+.portrait-frame {
+  background:
+    radial-gradient(120% 90% at 78% 8%, rgba(217, 180, 106, 0.22) 0%, rgba(217, 180, 106, 0) 58%),
+    radial-gradient(110% 90% at 12% 100%, rgba(159, 180, 201, 0.18) 0%, transparent 60%),
+    #17171b;
+  border-color: var(--hairline-2);
+}
+
+.portrait-grid {
+  border-color: var(--hairline);
+  background-image:
+    linear-gradient(rgba(217, 180, 106, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(217, 180, 106, 0.1) 1px, transparent 1px);
+}
+
+.portrait-frame::before {
+  box-shadow:
+    inset 0 0 0 1px rgba(240, 211, 145, 0.3),
+    inset 0 0 44px rgba(217, 180, 106, 0.16);
+}
+
+.portrait-frame::after {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 48%, rgba(4, 4, 5, 0.86) 100%);
+}
+
+.portrait-caption .asterisk {
+  color: var(--gold-hi);
+}
+
+.portrait-stage .hero-note {
+  background: rgba(9, 9, 10, 0.9);
+  border-color: var(--hairline-2);
+  box-shadow: 0 22px 44px -20px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.hero-note b {
+  color: var(--gold);
+}
+
+.orbit-badge {
+  background:
+    radial-gradient(circle at 50% 30%, rgba(217, 180, 106, 0.22), transparent 62%),
+    var(--black-2);
+  border-color: var(--hairline-2);
+}
+
+.orbit-badge .core {
+  color: var(--gold-hi);
+}
+
+.hero-foot {
+  color: var(--silver-4);
+}
+
+/* ---- Header: black glass bar ---- */
+
+.site-header.is-scrolled {
+  background: rgba(5, 5, 6, 0.78);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  backdrop-filter: blur(20px) saturate(1.2);
+  border-bottom-color: var(--hairline);
+  box-shadow: 0 14px 40px -30px rgba(0, 0, 0, 1);
+}
+
+.brand small {
+  color: var(--silver-4);
+}
+
+.brand-mark {
+  background: linear-gradient(140deg, var(--gold-hi), var(--gold));
+  color: #0a0a0b;
+  box-shadow: 0 10px 26px -12px rgba(217, 180, 106, 0.55);
+}
+
+.brand:hover .brand-mark {
+  background: linear-gradient(140deg, var(--silver), var(--silver-2));
+  color: #0a0a0b;
+}
+
+.main-nav a {
+  color: var(--silver-2);
+}
+
+.main-nav a span {
+  color: var(--silver-4);
+}
+
+.main-nav a:hover {
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.main-nav a.is-active {
+  background: linear-gradient(100deg, rgba(217, 180, 106, 0.16), rgba(240, 211, 145, 0.08));
+  box-shadow: inset 0 0 0 1px rgba(217, 180, 106, 0.34);
+  color: var(--silver);
+}
+
+.main-nav a.is-active span {
+  color: var(--gold-hi);
+}
+
+.header-cta {
+  background: linear-gradient(100deg, var(--gold-hi), var(--gold));
+  color: #0a0a0b;
+  box-shadow: 0 10px 26px -14px rgba(217, 180, 106, 0.6);
+}
+
+.header-cta:hover {
+  background: linear-gradient(100deg, #fbe4ab, var(--gold-hi));
+  transform: translateY(-1px);
+}
+
+.menu-toggle {
+  background: rgba(17, 17, 20, 0.8);
+  border-color: var(--hairline-2);
+}
+
+.mobile-panel {
+  background:
+    radial-gradient(80% 60% at 100% 0%, rgba(217, 180, 106, 0.1), transparent 62%),
+    radial-gradient(70% 50% at 0% 100%, rgba(159, 180, 201, 0.08), transparent 62%),
+    var(--obsidian);
+}
+
+.mobile-panel nav a span {
+  color: var(--gold);
+}
+
+.scroll-progress {
+  background: linear-gradient(90deg, var(--gold-deep), var(--gold-hi) 40%, var(--steel-hi) 80%);
+}
+
+/* ---- Buttons ---- */
+
+.btn {
+  background: var(--silver);
+  border-color: var(--silver);
+  color: #0a0a0b;
+  box-shadow: 0 12px 28px -18px rgba(255, 255, 255, 0.35);
+}
+
+.btn:hover {
+  background: var(--gold-hi);
+  border-color: var(--gold-hi);
+  color: #0a0a0b;
+  box-shadow: 0 16px 34px -16px rgba(240, 211, 145, 0.55);
+}
+
+.btn--ghost {
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--silver);
+  border-color: var(--hairline-2);
+  box-shadow: none;
+}
+
+.btn--ghost:hover {
+  background: var(--silver);
+  border-color: var(--silver);
+  color: #0a0a0b;
+}
+
+.btn--light {
+  background: var(--silver);
+  border-color: var(--silver);
+  color: #0a0a0b;
+}
+
+.btn--light:hover {
+  background: var(--gold-hi);
+  border-color: var(--gold-hi);
+  color: #0a0a0b;
+}
+
+.btn--ember,
+.btn--ember:hover {
+  color: #0a0a0b;
+}
+
+.link-arrow {
+  border-bottom-color: var(--hairline-2);
+  color: var(--silver);
+}
+
+.link-arrow:hover {
+  color: var(--gold-hi);
+  border-color: var(--gold);
+}
+
+.on-dark .link-arrow:hover {
+  color: var(--gold-hi);
+}
+
+:where(a, button, summary, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--gold-hi);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  background: var(--gold-hi);
+  color: #0a0a0b;
+}
+
+/* ---- Marquee ---- */
+
+.marquee {
+  background:
+    linear-gradient(90deg, rgba(217, 180, 106, 0.07), transparent 30%, transparent 70%, rgba(159, 180, 201, 0.06)),
+    var(--black-2);
+  border-block-color: var(--hairline);
+  color: var(--silver);
+}
+
+.marquee-group span em {
+  color: var(--gold);
+}
+
+.marquee-group svg {
+  color: var(--gold);
+}
+
+.marquee::before {
+  background: linear-gradient(90deg, var(--black-2), transparent);
+}
+
+.marquee::after {
+  background: linear-gradient(270deg, var(--black-2), transparent);
+}
+
+/* ---- About ---- */
+
+.urdu-quote {
+  border-top-color: var(--hairline);
+}
+
+.urdu-quote p {
+  color: var(--silver);
+}
+
+.urdu-quote span {
+  color: var(--silver-4);
+}
+
+.about-body p,
+.about-body .lead {
+  color: var(--silver-3);
+}
+
+.about-body .lead {
+  color: var(--silver-2);
+}
+
+.facts {
+  border-top-color: var(--hairline);
+}
+
+.facts > div {
+  border-bottom-color: var(--hairline);
+}
+
+.facts dt {
+  color: var(--silver-4);
+}
+
+.facts .v .live-dot {
+  background: var(--mint);
+}
+
+.principle {
+  border-color: var(--hairline);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.006));
+  border-radius: 18px;
+}
+
+.principle + .principle {
+  border-left-color: var(--hairline);
+}
+
+.principle .n {
+  color: var(--gold);
+}
+
+.principle p {
+  color: var(--silver-3);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .principle:hover {
+    background: linear-gradient(180deg, rgba(217, 180, 106, 0.08), rgba(255, 255, 255, 0.012));
+    border-color: rgba(217, 180, 106, 0.3);
+  }
+}
+
+/* ---- Work / projects ---- */
+
+.work-lead p {
+  color: var(--silver-3);
+}
+
+.project {
+  border-color: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .project:hover {
+    background: linear-gradient(165deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.008));
+    border-color: var(--hairline);
+    box-shadow: 0 40px 90px -60px rgba(0, 0, 0, 1);
+  }
+}
+
+.project-meta {
+  color: var(--silver-4);
+}
+
+.project-meta .num {
+  color: var(--gold);
+}
+
+.project-meta .sep {
+  background: var(--hairline-2);
+}
+
+.project-tagline {
+  color: var(--steel-hi);
+}
+
+.project-summary {
+  color: var(--silver-3);
+}
+
+.project h3 .badge {
+  background: var(--gold);
+  color: #0a0a0b;
+}
+
+.project-details {
+  border-top-color: var(--hairline);
+}
+
+.project-details summary {
+  color: var(--silver-4);
+}
+
+.project-details summary:hover {
+  color: var(--gold-hi);
+}
+
+.project-details summary .plus {
+  border-color: var(--hairline-2);
+}
+
+.project-details[open] summary .plus {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #0a0a0b;
+}
+
+.project-details li {
+  color: var(--silver-3);
+}
+
+.project-details li::before {
+  background: var(--gold);
+}
+
+.tag-pill {
+  border-color: var(--hairline);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--silver-2);
+}
+
+.more-work {
+  border-top-color: var(--hairline);
+}
+
+.more-work p {
+  color: var(--silver-4);
+}
+
+.preview-shell {
+  border-color: var(--hairline-2);
+  background: #0d0d0f;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05), 0 36px 70px -36px rgba(0, 0, 0, 0.95);
+}
+
+.preview-bar {
+  background: #141417;
+  border-bottom-color: var(--hairline);
+}
+
+.preview-dots i {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.preview-url {
+  color: rgba(240, 240, 245, 0.6);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.preview-caption {
+  background: var(--graphite);
+  border-color: var(--hairline-2);
+  color: var(--silver-2);
+}
+
+/* Holo overlays: silver-gold highlight, no rainbow mix */
+
+.holo {
+  --holo-a: var(--gold);
+  --holo-b: var(--gold-hi);
+  --holo-c: var(--steel-hi);
+}
+
+.holo--gold {
+  --holo-a: var(--gold-hi);
+  --holo-b: var(--silver);
+  --holo-c: var(--gold);
+}
+
+.holo-edge {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 0 0 1px color-mix(in oklab, var(--holo-b) 26%, transparent);
+}
+
+/* ---- Services ---- */
+
+.services {
+  background:
+    radial-gradient(760px 560px at 90% -10%, rgba(217, 180, 106, 0.1), transparent 66%),
+    radial-gradient(680px 560px at -4% 42%, rgba(159, 180, 201, 0.06), transparent 68%),
+    radial-gradient(620px 480px at 100% 100%, rgba(217, 180, 106, 0.06), transparent 70%),
+    var(--black);
+}
+
+.services::before {
+  background: radial-gradient(circle, rgba(217, 180, 106, 0.14) 0%, rgba(217, 180, 106, 0) 68%);
+}
+
+.services-lead p {
+  color: var(--silver-3);
+}
+
+.service-card {
+  border-color: var(--hairline);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 32%),
+    linear-gradient(165deg, rgba(255, 255, 255, 0.028), rgba(255, 255, 255, 0.006));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.service-card::after {
+  opacity: 0.32;
+}
+
+.service-card:hover {
+  border-color: color-mix(in oklab, var(--glow) 42%, rgba(255, 255, 255, 0.18));
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 32%),
+    linear-gradient(165deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.01));
+  box-shadow: 0 26px 60px -34px color-mix(in oklab, var(--glow) 55%, transparent);
+}
+
+.service-card.tilt {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+
+.service-card.tilt:hover {
+  box-shadow: 0 34px 70px -36px color-mix(in oklab, var(--glow) 60%, transparent), 0 0 0 1px color-mix(in oklab, var(--glow) 36%, transparent);
+}
+
+.service-card h3 {
+  color: var(--silver);
+}
+
+.service-card p {
+  color: var(--silver-3);
+}
+
+.service-outcome {
+  color: #d9c49a;
+}
+
+.service-top .num {
+  color: var(--silver-4);
+}
+
+.service-arrow {
+  border-color: var(--hairline-2);
+  color: var(--silver-2);
+}
+
+.service-card:hover .service-arrow {
+  background: var(--glow);
+  border-color: var(--glow);
+  color: #0a0a0b;
+}
+
+/* ---- Journey ---- */
+
+.journey-intro p {
+  color: var(--silver-3);
+}
+
+.stats {
+  background: var(--hairline);
+  border-color: var(--hairline);
+}
+
+.stat {
+  background:
+    radial-gradient(120% 120% at 0% 0%, rgba(217, 180, 106, 0.08), transparent 60%),
+    var(--black-2);
+}
+
+.stat b {
+  background: linear-gradient(120deg, var(--silver) 30%, var(--gold-hi) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.stat b span:not(.count) {
+  color: var(--gold);
+  -webkit-text-fill-color: var(--gold);
+}
+
+.stat small {
+  color: var(--silver-4);
+}
+
+.timeline {
+  border-top-color: var(--hairline);
+}
+
+.timeline-item {
+  border-bottom-color: var(--hairline);
+}
+
+.timeline-item::after {
+  background: linear-gradient(90deg, var(--gold), transparent 70%);
+}
+
+.timeline-item .n {
+  border-color: var(--hairline-2);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--gold-hi);
+}
+
+.timeline-item h3 {
+  color: var(--silver);
+}
+
+.timeline-item:hover h3 {
+  color: var(--gold-hi);
+}
+
+.timeline-item p {
+  color: var(--silver-3);
+}
+
+.toolkit-head {
+  border-bottom-color: var(--hairline);
+}
+
+.toolkit-head span {
+  color: var(--silver-4);
+}
+
+.toolkit-col {
+  border-bottom-color: var(--hairline);
+}
+
+.toolkit-col:nth-child(3n + 2),
+.toolkit-col:nth-child(3n) {
+  border-left-color: var(--hairline);
+}
+
+.toolkit-col .n {
+  color: var(--gold);
+}
+
+.toolkit-col h4 {
+  color: var(--silver);
+}
+
+.toolkit-col li {
+  color: var(--silver-3);
+}
+
+.toolkit-col li::before {
+  border-color: var(--hairline-2);
+}
+
+.toolkit-col li:hover {
+  color: var(--silver);
+}
+
+.toolkit-col li:hover::before {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toolkit-col:hover {
+    background: rgba(255, 255, 255, 0.02);
+  }
+}
+
+/* ---- Contact ---- */
+
+.contact {
+  background:
+    radial-gradient(860px 620px at 88% 0%, rgba(217, 180, 106, 0.09), transparent 64%),
+    radial-gradient(760px 560px at 0% 100%, rgba(159, 180, 201, 0.07), transparent 66%),
+    var(--black);
+  border-top: 1px solid var(--hairline);
+}
+
+.contact::before {
+  background: radial-gradient(circle at 42% 42%, rgba(217, 180, 106, 0.12) 0%, rgba(159, 180, 201, 0.06) 40%, transparent 68%);
+}
+
+.contact-copy > p {
+  color: var(--silver-3);
+}
+
+.contact-lines {
+  border-top-color: var(--hairline);
+}
+
+.contact-line {
+  border-bottom-color: var(--hairline);
+}
+
+.contact-line .k {
+  color: var(--silver-4);
+}
+
+.contact-line .v {
+  color: var(--silver);
+}
+
+.contact-line .go {
+  border-color: var(--hairline-2);
+  color: var(--silver-2);
+}
+
+.contact-line:hover .go {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #0a0a0b;
+}
+
+.copy-btn {
+  color: var(--silver-4);
+  border-color: var(--hairline);
+}
+
+.copy-btn:hover {
+  color: var(--silver);
+  border-color: var(--hairline-3);
+}
+
+.contact-actions .btn--ghost {
+  color: var(--silver);
+  border-color: var(--hairline-2);
+}
+
+.contact-actions .btn--ghost:hover {
+  background: var(--silver);
+  border-color: var(--silver);
+  color: #0a0a0b;
+}
+
+.contact-form {
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(217, 180, 106, 0.1), transparent 58%),
+    radial-gradient(90% 80% at 0% 100%, rgba(159, 180, 201, 0.06), transparent 62%),
+    linear-gradient(165deg, #111114, #09090a);
+  border-color: var(--hairline-2);
+  box-shadow: 0 50px 100px -50px rgba(0, 0, 0, 1), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.form-head span {
+  color: var(--silver-4);
+}
+
+.field label {
+  color: var(--silver-4);
+}
+
+.field label i {
+  color: var(--gold);
+}
+
+.field input,
+.field textarea {
+  color: var(--silver);
+  background: rgba(255, 255, 255, 0.045);
+  border-color: var(--hairline-2);
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--silver-4);
+}
+
+.field input:hover,
+.field textarea:hover {
+  border-color: var(--hairline-3);
+}
+
+.field input:focus,
+.field textarea:focus {
+  border-color: var(--gold);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 0 0 3px rgba(217, 180, 106, 0.18);
+}
+
+.form-submit {
+  background: linear-gradient(100deg, var(--gold-hi), var(--gold));
+  border-color: transparent;
+  color: #0a0a0b;
+}
+
+.form-submit:hover {
+  background: var(--silver);
+  border-color: var(--silver);
+  color: #0a0a0b;
+}
+
+.form-foot {
+  color: var(--silver-4);
+}
+
+.form-status.success {
+  background: rgba(127, 214, 180, 0.1);
+  border-color: rgba(127, 214, 180, 0.36);
+  color: #a9e8d2;
+}
+
+.form-status.error {
+  background: rgba(255, 122, 104, 0.1);
+  border-color: rgba(255, 122, 104, 0.38);
+  color: #ffb2a4;
+}
+
+/* ---- Footer ---- */
+
+.site-footer {
+  background: var(--obsidian);
+  color: var(--silver-2);
+  border-top: 1px solid var(--hairline);
+}
+
+.site-footer::before {
+  background: linear-gradient(90deg, transparent, rgba(217, 180, 106, 0.45) 26%, rgba(240, 211, 145, 0.5) 50%, rgba(159, 180, 201, 0.35) 76%, transparent);
+}
+
+.footer-top .brand-mark {
+  background: linear-gradient(140deg, var(--gold-hi), var(--gold));
+  color: #0a0a0b;
+}
+
+.footer-top .brand small {
+  color: var(--silver-4);
+}
+
+.footer-nav a {
+  color: var(--silver-3);
+}
+
+.footer-nav a:hover {
+  color: var(--silver);
+}
+
+.footer-socials a {
+  border-color: var(--hairline);
+  color: var(--silver-2);
+}
+
+.footer-bottom {
+  color: var(--silver-4);
+}
+
+/* ==========================================================================
+   LAYOUT v4 — inset carbon slabs, ghost indices, bento rhythm
+   ========================================================================== */
+
+/* Each section sits as its own rounded slab on the obsidian bed. */
+.section {
+  padding: clamp(84px, 9.5vw, 140px) clamp(20px, 4.4vw, 72px);
+  border-radius: 36px;
+  margin: clamp(14px, 1.6vw, 22px) clamp(8px, 1.2vw, 18px);
+  border: 1px solid var(--hairline);
+  background: var(--black);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.section > .wrap {
+  width: min(1240px, 100%);
+}
+
+/* About + Journey: slightly lifted graphite slabs for rhythm */
+#about {
+  background:
+    radial-gradient(900px 600px at 100% 0%, rgba(255, 255, 255, 0.022), transparent 60%),
+    var(--black-2);
+}
+
+#journey {
+  background:
+    radial-gradient(800px 600px at 0% 100%, rgba(217, 180, 106, 0.05), transparent 62%),
+    var(--black-2);
+}
+
+#work {
+  background:
+    radial-gradient(900px 620px at 0% 0%, rgba(159, 180, 201, 0.05), transparent 62%),
+    var(--black);
+}
+
+.services.section,
+.contact.section {
+  border-radius: 36px;
+  border-color: var(--hairline);
+}
+
+/* Hairline top-edge glint on every slab */
+.section::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16) 22%, rgba(240, 211, 145, 0.3) 50%, rgba(255, 255, 255, 0.14) 78%, transparent);
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Ghost section watermark numeral, pinned to each slab's top-right */
+.section::after {
+  content: attr(data-num);
+  position: absolute;
+  top: clamp(-14px, -1vw, -6px);
+  right: clamp(18px, 3vw, 44px);
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: clamp(7rem, 15vw, 15rem);
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.055);
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+  opacity: 0;
+  translate: 0 28px;
+  transition: opacity 1.2s var(--ease), translate 1.2s var(--ease);
+  will-change: opacity, translate;
+}
+
+.section.is-inview::after,
+.section .section-head.is-revealed ~ .ghost,
+#work.is-inview::after {
+  opacity: 1;
+  translate: 0 0;
+}
+
+#work::after { content: "01"; }
+#about::after { content: "02"; }
+#services::after { content: "03"; }
+#journey::after { content: "04"; }
+#contact::after { content: "05"; }
+
+.section > .wrap {
+  position: relative;
+  z-index: 1;
+}
+
+/* Work project rows sit as nested graphite cards inside the slab */
+.project {
+  border: 1px solid var(--hairline);
+  background: linear-gradient(170deg, rgba(255, 255, 255, 0.028), rgba(255, 255, 255, 0.004));
+  border-radius: 26px;
+  padding: clamp(22px, 2.8vw, 40px);
+  margin-top: clamp(18px, 2.4vw, 26px);
+}
+
+.project + .project {
+  margin-top: clamp(18px, 2.4vw, 26px);
+}
+
+.project:first-of-type {
+  margin-top: clamp(44px, 5vw, 64px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .project:hover {
+    background: linear-gradient(170deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01));
+    border-color: var(--hairline-2);
+    box-shadow: 0 50px 100px -70px rgba(0, 0, 0, 1), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+}
+
+/* Service cards get a top sheen edge */
+.service-card {
+  border-radius: 22px;
+}
+
+.service-card::before {
+  inset: 0;
+}
+
+/* Contact + footer: footer becomes a quiet band under the last slab */
+.site-footer {
+  margin: clamp(14px, 1.6vw, 22px) clamp(8px, 1.2vw, 18px) 0;
+  border-radius: 30px 30px 0 0;
+  padding: 40px clamp(20px, 4.4vw, 72px) 34px;
+  position: relative;
+  overflow: hidden;
+}
+
+.site-footer > .wrap {
+  width: min(1240px, 100%);
+}
+
+.footer-ghost {
+  position: absolute;
+  left: 50%;
+  bottom: -0.34em;
+  translate: -50% 0;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: clamp(4.2rem, 13vw, 13rem);
+  line-height: 1;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.045);
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+  opacity: 0.9;
+}
+
+.site-footer > .wrap {
+  position: relative;
+  z-index: 1;
+}
+
+/* Responsive slab adjustments */
+@media (max-width: 980px) {
+  .section {
+    border-radius: 26px;
+    padding-left: clamp(18px, 5vw, 40px);
+    padding-right: clamp(18px, 5vw, 40px);
+  }
+  .site-footer {
+    border-radius: 24px 24px 0 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .section {
+    border-radius: 22px;
+    margin: 12px 8px;
+    padding: 66px 18px 78px;
+  }
+  .project {
+    margin-top: 16px;
+    border-radius: 20px;
+  }
+  .site-footer {
+    margin: 12px 8px 0;
+    padding: 34px 18px 28px;
+  }
+  .section::after {
+    font-size: clamp(5rem, 28vw, 8.5rem);
+    top: -4px;
+    right: 12px;
+  }
+}
+
+/* ==========================================================================
+   MOTION + 3D v4 — everything moves; four extra 3D layers
+   1) scroll-driven 3D reveal (already rotate-based — strengthened with depth)
+   2) [data-tilt] surfaces get a real Z-lift and inner plane
+   3) section slabs breathe in on scroll (--reveal-z via ScrollFX)
+   4) stat/fact tiles flip up in 3D on reveal
+   ========================================================================== */
+
+/* 1. Deeper reveal: a touch of Z travel + a springy settle, still GPU-only. */
+
+.js [data-reveal] {
+  translate: 0 38px;
+  scale: 0.97;
+  rotate: x 14deg;
+  opacity: 0;
+  transition:
+    opacity 1s var(--ease),
+    translate 1.05s cubic-bezier(0.16, 0.84, 0.24, 1),
+    scale 1.05s cubic-bezier(0.16, 0.84, 0.24, 1),
+    rotate 1.05s cubic-bezier(0.16, 0.84, 0.24, 1);
+}
+
+.js [data-reveal="left"] {
+  translate: -44px 6px;
+  rotate: y -14deg;
+}
+
+.js [data-reveal="right"] {
+  translate: 44px 6px;
+  rotate: y 14deg;
+}
+
+.js [data-reveal="scale"] {
+  translate: 0 26px;
+  scale: 0.9;
+  rotate: x -10deg;
+}
+
+/* 2. [data-tilt] with on-screen 3D depth, for all tilting surfaces */
+
+.facts[data-tilt] {
+  transform: perspective(1100px) rotateY(calc(3.4deg * var(--ratio-x, 0))) rotateX(calc(-3.4deg * var(--ratio-y, 0)));
+  transition: transform 0.5s var(--ease);
+  transform-style: preserve-3d;
+}
+
+.stat[data-tilt] {
+  --tilt-max: 6deg;
+  --lift: 0px;
+  position: relative;
+  transform-style: preserve-3d;
+  transform: perspective(800px) rotateY(calc(var(--tilt-max) * var(--ratio-x, 0))) rotateX(calc(var(--tilt-max) * -1 * var(--ratio-y, 0)));
+  transition: transform 0.4s var(--ease), background 0.4s var(--ease), box-shadow 0.4s var(--ease);
+  will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stat[data-tilt]:hover {
+    background:
+      radial-gradient(120% 120% at 0% 0%, rgba(217, 180, 106, 0.16), transparent 62%),
+      var(--graphite);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  }
+}
+
+.stat[data-tilt] b {
+  transform: translateZ(22px);
+  transition: transform 0.4s var(--ease);
+}
+
+.stat[data-tilt].is-tilting b {
+  transform: translateZ(34px);
+}
+
+/* Timeline rows already lift on hover; add a 3D lean that tracks the pointer */
+.timeline-item[data-tilt] {
+  transform-style: preserve-3d;
+  transform: perspective(1200px) rotateY(calc(1.6deg * var(--ratio-x, 0))) translateZ(var(--lift, 0px)) translateX(calc(var(--ratio-x, 0) * 4px));
+  transition: transform 0.4s var(--ease), background 0.4s var(--ease);
+  border-radius: 14px;
+  padding-left: 14px;
+  padding-right: 14px;
+  margin-inline: -14px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .timeline-item[data-tilt]:hover {
+    background: rgba(255, 255, 255, 0.025);
+  }
+  .timeline-item:hover {
+    transform: perspective(1000px) translateZ(14px) translateX(6px);
+  }
+}
+
+/* Toolkit columns lean and lift in 3D */
+.toolkit-col[data-tilt] {
+  transform-style: preserve-3d;
+  transform: perspective(1000px) rotateY(calc(4deg * var(--ratio-x, 0))) rotateX(calc(-3deg * var(--ratio-y, 0))) translateY(var(--lift, 0px));
+  transition: transform 0.45s var(--ease), background 0.45s var(--ease);
+  will-change: transform;
+  border-radius: 16px;
+}
+
+.toolkit-col[data-tilt] li {
+  transform: translateZ(10px);
+}
+
+/* 3. Scroll-driven slab breathing: --reveal-z is set by ScrollFX (-1..1) */
+
+.section {
+  --reveal-z: 0;
+  will-change: transform;
+}
+
+.js .section .wrap {
+  transform: none;
+}
+
+/* Every reveal-able child inside a slab eases in with a small stagger by row
+   index (set via --d inline in components). Add a parallax drift to the
+   ghost numeral using the slab's scroll position. */
+
+.section::after {
+  translate: 0 calc(var(--reveal-z, 0) * -46px);
+}
+
+/* 4. Section head draws and slides */
+
+.section-head.is-revealed .idx {
+  animation: idx-in 0.9s var(--ease) both;
+}
+
+.section-head.is-revealed .tag {
+  animation: fade-in-right 0.9s var(--ease) 0.12s both;
+}
+
+@keyframes idx-in {
+  from {
+    opacity: 0;
+    translate: -14px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes fade-in-right {
+  from {
+    opacity: 0;
+    translate: 16px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* Headline display lines ease up as they enter */
+.display {
+  animation: none;
+}
+
+/* Slab reveal: when a slab enters the viewport it lifts into place */
+.section {
+  transition: border-color 0.8s var(--ease);
+}
+
+/* Project previews: constant float + deeper hover tilt */
+.project-visual {
+  transform-style: preserve-3d;
+}
+
+.project-visual .preview {
+  animation: preview-float 7.5s ease-in-out infinite;
+}
+
+.project:nth-child(2) .project-visual .preview {
+  animation-delay: -2.4s;
+}
+
+.project:nth-child(3) .project-visual .preview {
+  animation-delay: -4.8s;
+}
+
+.project:hover .preview {
+  animation-play-state: paused;
+}
+
+@keyframes preview-float {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  50% {
+    translate: 0 -9px;
+    rotate: 0.35deg;
+  }
+}
+
+/* Buttons get a magnetic 3D lift on hover */
+.btn {
+  transform-style: preserve-3d;
+}
+
+.btn:hover {
+  transform: translateY(-3px) scale(1.015);
+}
+
+.btn:active {
+  transform: translateY(0) scale(0.99);
+}
+
+/* Nav pill slight 3D */
+.main-nav a.is-active {
+  transform: none;
+}
+
+/* Logos/asterisks in marquee spin slowly */
+.marquee-group svg {
+  animation: spin 9s linear infinite;
+}
+
+.marquee-group span:nth-child(odd) svg {
+  animation-direction: reverse;
+}
+
+/* Section dividers on soft slabs: hide the old full-width rule since the
+   slab border already separates the sections. */
+.section-head {
+  border-top-color: transparent;
+}
+
+/* ---- Reduced motion: neutralise all new motion ------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal],
+  .js [data-reveal="left"],
+  .js [data-reveal="right"],
+  .js [data-reveal="scale"] {
+    translate: none;
+    scale: none;
+    rotate: none;
+    opacity: 1;
+  }
+
+  .facts[data-tilt],
+  .stat[data-tilt],
+  .timeline-item[data-tilt],
+  .toolkit-col[data-tilt] {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .stat[data-tilt] b,
+  .toolkit-col[data-tilt] li {
+    transform: none !important;
+  }
+
+  .section::after {
+    translate: none !important;
+    opacity: 1;
+  }
+
+  .project-visual .preview,
+  .marquee-group svg {
+    animation: none !important;
+  }
+
+  .section-head.is-revealed .idx,
+  .section-head.is-revealed .tag {
+    animation: none !important;
+  }
+
+  .hero h1 em,
+  .display em,
+  .stat b {
+    -webkit-text-fill-color: var(--gold-hi);
+    color: var(--gold-hi);
+    background: none;
+  }
+
+  .stat b span:not(.count) {
+    -webkit-text-fill-color: var(--gold);
+    color: var(--gold);
+  }
+}
+
+/* ---- Theme v4 follow-ups ---- */
+
+/* Section head hairline: monochrome gold-to-steel draw-in (the older rule
+   still painted a rainbow gradient). */
+.section-head::before {
+  background: linear-gradient(90deg, var(--gold) 0%, rgba(240, 211, 145, 0.9) 34%, rgba(159, 180, 201, 0.55) 70%, transparent 100%) !important;
+  height: 1px;
+}
+
+/* Ghost watermark parallax needs to beat the `.section.is-inview::after`
+   reset above, so it is declared with the same specificity here. */
+.section.is-inview::after {
+  opacity: 1;
+  translate: 0 calc(var(--reveal-z, 0) * -46px);
+}
+
+/* Flatten any leftover colored border glows from earlier passes. */
+.hero-backdrop-fade {
+  mix-blend-mode: normal;
+}
+
+/* Smaller ghost numerals on mid screens so they never crowd the copy. */
+@media (max-width: 980px) {
+  .section::after {
+    font-size: clamp(5.5rem, 18vw, 10rem);
+  }
+}
+
+/* Slightly stronger gold rim on the active nav pill for contrast on black. */
+.main-nav a.is-active {
+  box-shadow: inset 0 0 0 1px rgba(217, 180, 106, 0.42), 0 8px 20px -14px rgba(217, 180, 106, 0.55);
+}
+
+/* The mobile menu's "Start a project" CTA uses .btn--ember but the base btn
+   colours made its label invisible on silver. */
+.mobile-panel .mobile-meta .btn--ember {
+  background: linear-gradient(100deg, var(--gold-hi), var(--gold));
+  border-color: transparent;
+  color: #0a0a0b;
+}
+.mobile-panel .mobile-meta .btn--ember:hover {
+  background: var(--silver);
+  border-color: var(--silver);
+  color: #0a0a0b;
+}
+
+/* ---- Theme v4 polish ---- */
+
+/* Keep the content measure as wide as it was before slabs were added. */
+.section > .wrap {
+  width: min(1320px, 100%);
+}
+
+.site-footer > .wrap {
+  width: min(1320px, 100%);
+}
+
+/* Ghost numerals: opacity fades in, the translate is driven every frame by
+   ScrollFX (--reveal-z) — no transition on translate, or the parallax lags. */
+.section::after {
+  transition: opacity 1s var(--ease);
+}
+
+/* No layer promotion on the whole slab; only the small moving parts need it. */
+.section {
+  will-change: auto;
+}
+
+/* Lift the contact form and the preview a little more in 3D on interact. */
+.contact-form {
+  transform: translateZ(0);
+}

@@ -1,11 +1,14 @@
 import { nav, profile } from "@/lib/content";
-import { ArrowUp, Asterisk, Github, Mail, Phone, WhatsApp } from "@/components/icons";
+import { ArrowUp, Asterisk, Mail, Phone, WhatsApp } from "@/components/icons";
 
 export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
     <footer className="site-footer">
+      <span className="footer-ghost" aria-hidden="true">
+        Muhammad Aakif
+      </span>
       <div className="wrap">
         <div className="footer-top" data-reveal>
           <a href="#top" className="brand" aria-label={`${profile.name} — back to top`}>
@@ -35,9 +38,6 @@ export default function Footer() {
             </a>
             <a href={profile.whatsapp} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
               <WhatsApp size={16} />
-            </a>
-            <a href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-              <Github size={16} />
             </a>
           </div>
         </div>

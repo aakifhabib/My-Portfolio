@@ -127,10 +127,9 @@ const structuredData = {
       "@type": "CreativeWork",
       name: project.title,
       description: project.summary,
-      url: project.links.live ?? project.links.source,
+      url: project.links.live,
       creator: { "@id": `${SITE_URL}/#person` },
       keywords: project.stack.join(", "),
-      ...(project.links.source ? { sameAs: project.links.source } : {}),
     })),
   ],
 };

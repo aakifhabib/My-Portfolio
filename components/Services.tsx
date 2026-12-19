@@ -6,7 +6,7 @@ export default function Services() {
   return (
     <section id="services" className="section services on-dark" aria-labelledby="services-title">
       <div className="wrap">
-        <div className="section-head" data-reveal>
+        <div className="section-head" data-reveal data-num="03">
           <span className="idx">
             <i>03</i> Services
           </span>
