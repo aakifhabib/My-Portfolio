@@ -6954,3 +6954,121 @@ body::after {
     display: none !important;
   }
 }
+
+
+/* ==========================================================================
+   THEME v8 — Contact: canvas "digital rain" over the supplied markup
+   --------------------------------------------------------------------------
+   THEME v6 above drives the supplied .matrix-pattern / .matrix-column markup
+   with pure CSS. That stays as the no-JS / no-canvas fallback. When the canvas
+   engine (lib/matrix-rain.ts, mounted by components/MatrixRain.tsx) gets a 2D
+   context it adds `.is-live` to .matrix-container and the visible work moves
+   onto <canvas class="matrix-canvas">:
+
+     * the CSS sheets stay in the DOM (the supplied 5 x 40 markup is intact)
+       but are hidden while the canvas is running;
+     * the canvas sits at the bottom of the container, below the ::after scrim
+       and below a new ::before CRT pass (scanlines + vignette + faint grain);
+     * the scrim is lightened from v6's near-opaque radial: the copy column and
+       the form panel carry their own dark glass, so the rain can stay bright
+       in the open right/left shoulders;
+     * prefers-reduced-motion shows the engine's single still frame instead of
+       hiding the whole layer (v6 hid it because a CSS animation cannot pause
+       into a composed frame);
+     * while a form field is focused, .calm fades the whole layer back.
+   ========================================================================== */
+
+.contact .matrix-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.contact .matrix-container.is-live .matrix-pattern {
+  display: none;
+}
+
+/* The container's mask (v6) trims the rain at the slab's top/bottom edges —
+   keep that for the canvas too, just a little softer so the field feels deep
+   instead of clipped. */
+.contact .matrix-container.is-live {
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.25) 0%, #000 9%, #000 88%, rgba(0, 0, 0, 0.35) 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.25) 0%, #000 9%, #000 88%, rgba(0, 0, 0, 0.35) 100%);
+  transition: opacity 0.55s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.contact .matrix-container.is-live.calm {
+  opacity: 0.52;
+}
+
+/* CRT pass: hairline scanlines, a lens vignette and a whisper of grain. */
+.contact .matrix-container.is-live::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(4, 4, 5, 0.34) 0 1px, rgba(4, 4, 5, 0) 1px 3px),
+    radial-gradient(120% 96% at 50% 46%, rgba(4, 4, 5, 0) 54%, rgba(4, 4, 5, 0.5) 100%);
+  opacity: 0.6;
+  mix-blend-mode: multiply;
+}
+
+/* Lighter scrim than v6: the copy sits over its own dark radial, the form is
+   already glass, so the field can stay bright around them. */
+.contact .matrix-container.is-live::after {
+  background:
+    radial-gradient(760px 540px at 24% 54%, rgba(5, 5, 6, 0.62), rgba(5, 5, 6, 0.2) 58%, rgba(5, 5, 6, 0) 100%),
+    radial-gradient(600px 460px at 80% 46%, rgba(5, 5, 6, 0.28), rgba(5, 5, 6, 0) 72%),
+    linear-gradient(90deg, rgba(5, 5, 6, 0.38) 0%, rgba(5, 5, 6, 0) 20%, rgba(5, 5, 6, 0) 84%, rgba(5, 5, 6, 0.26) 100%),
+    linear-gradient(180deg, rgba(5, 5, 6, 0.38) 0%, rgba(5, 5, 6, 0) 13%, rgba(5, 5, 6, 0) 87%, rgba(5, 5, 6, 0.42) 100%);
+}
+
+/* Gold rim-light where the rain meets the slab's edge, echoing v6's
+   .is-inview border. */
+.contact:has(.matrix-container.is-live).is-inview {
+  box-shadow:
+    inset 0 1px 0 rgba(240, 211, 145, 0.12),
+    inset 0 0 90px rgba(217, 180, 106, 0.045);
+}
+
+@media (max-width: 900px) {
+  /* Two-plane path keeps the field sparse; keep it a bit brighter than the
+     CSS fallback so the mobile slab still reads as "alive". */
+  .contact .matrix-container.is-live {
+    opacity: 1;
+  }
+  .contact .matrix-container.is-live::before {
+    opacity: 0.45;
+  }
+  .contact .matrix-container.is-live::after {
+    background:
+      radial-gradient(560px 440px at 50% 40%, rgba(5, 5, 6, 0.46), rgba(5, 5, 6, 0.1) 62%, rgba(5, 5, 6, 0) 100%),
+      linear-gradient(180deg, rgba(5, 5, 6, 0.46) 0%, rgba(5, 5, 6, 0) 15%, rgba(5, 5, 6, 0) 84%, rgba(5, 5, 6, 0.5) 100%);
+  }
+}
+
+@media (max-width: 640px) {
+  .contact .matrix-container.is-live {
+    opacity: 0.78;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* v6 hid the layer because the CSS animation could not hold a composed
+     frame. The canvas can: the engine paints one deterministic still. */
+  .contact .matrix-container.is-live {
+    display: block;
+  }
+  .contact .matrix-container.is-live .matrix-pattern {
+    display: none;
+  }
+  .contact .matrix-container.is-live::before {
+    opacity: 0.4;
+  }
+}
