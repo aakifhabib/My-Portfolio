@@ -6288,3 +6288,412 @@ body::after {
 .contact-form {
   transform: translateZ(0);
 }
+
+/* ==========================================================================
+   THEME v5 — polish pass: FAQ accordion + micro-interactions
+   Same Obsidian tokens; the hero WebGL backdrop block is untouched.
+   ========================================================================== */
+
+/* ---- FAQ (lives inside the Services slab) ------------------------------- */
+
+.faq {
+  margin-top: clamp(64px, 8vw, 108px);
+  padding-top: clamp(36px, 4.5vw, 56px);
+  border-top: 1px solid var(--hairline);
+  scroll-margin-top: 96px;
+}
+
+.faq-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.72fr);
+  gap: clamp(28px, 5vw, 80px);
+  align-items: end;
+}
+
+.faq-head h3 {
+  margin-top: 16px;
+  font-size: clamp(1.95rem, 3.2vw, 2.7rem);
+  line-height: 1;
+}
+
+.faq-head > p {
+  justify-self: end;
+  max-width: 40ch;
+  color: var(--silver-3);
+  font-size: 0.98rem;
+  line-height: 1.66;
+  text-wrap: pretty;
+}
+
+.faq-list {
+  margin-top: clamp(30px, 4vw, 46px);
+  border-top: 1px solid var(--hairline);
+}
+
+.faq-item {
+  position: relative;
+  border-bottom: 1px solid var(--hairline);
+  transition: background 0.45s var(--ease);
+}
+
+/* A gold rail grows down the left edge of the open answer. */
+.faq-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold) 50%, transparent);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.55s var(--ease);
+  pointer-events: none;
+}
+
+.faq-item[data-open]::before {
+  transform: scaleY(1);
+}
+
+.faq-item[data-open] {
+  background: linear-gradient(90deg, rgba(217, 180, 106, 0.06), transparent 62%);
+}
+
+.faq-item h4 {
+  margin: 0;
+  font: inherit;
+}
+
+.faq-q {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 22px 4px 22px 18px;
+  background: none;
+  border: 0;
+  color: var(--silver);
+  font-family: var(--sans);
+  font-size: clamp(1rem, 1.35vw, 1.14rem);
+  font-weight: 600;
+  letter-spacing: -0.018em;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.3s var(--ease), padding-left 0.4s var(--ease);
+}
+
+.faq-n {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--silver-4);
+  transition: color 0.3s var(--ease);
+}
+
+.faq-t {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-wrap: pretty;
+}
+
+.faq-ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--hairline-2);
+  color: var(--silver-2);
+  transition: transform 0.45s var(--ease), background 0.35s var(--ease), border-color 0.35s var(--ease),
+    color 0.35s var(--ease);
+}
+
+.faq-q:hover {
+  color: var(--silver);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .faq-q:hover .faq-ic {
+    border-color: rgba(217, 180, 106, 0.55);
+    color: var(--gold-hi);
+    transform: rotate(90deg);
+  }
+  .faq-q:hover .faq-n {
+    color: var(--gold);
+  }
+}
+
+.faq-item[data-open] .faq-q {
+  color: var(--gold-hi);
+}
+
+.faq-item[data-open] .faq-n {
+  color: var(--gold);
+}
+
+.faq-item[data-open] .faq-ic {
+  transform: rotate(45deg);
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #0a0a0b;
+}
+
+/* Height animates as a grid row instead of measuring pixels in JS. */
+.faq-a {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.5s var(--ease);
+}
+
+.faq-a > div {
+  overflow: hidden;
+}
+
+.faq-item[data-open] .faq-a {
+  grid-template-rows: 1fr;
+}
+
+.faq-a p {
+  max-width: 72ch;
+  padding: 0 44px 26px 42px;
+  color: var(--silver-3);
+  font-size: 0.98rem;
+  line-height: 1.72;
+  text-wrap: pretty;
+}
+
+.faq-a a {
+  color: var(--gold-hi);
+  border-bottom: 1px solid rgba(240, 211, 145, 0.4);
+}
+
+/* ---- Micro-interactions on the existing sections ------------------------ */
+
+/* Slow sheen drifting through every gold italic accent. */
+.hero h1 em,
+.display em {
+  background-size: 230% 100%;
+  background-position: 0% 50%;
+  animation: em-sheen 10s ease-in-out infinite alternate;
+}
+
+.on-dark .display em {
+  background-size: 230% 100%;
+}
+
+@keyframes em-sheen {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+/* Section slab hairline brightens once the slab is on screen. */
+.section.is-inview {
+  border-color: rgba(255, 255, 255, 0.11);
+}
+
+/* Project titles lean in on hover; meta numeral warms up. */
+.project h3 {
+  transition: transform 0.5s var(--ease), color 0.3s var(--ease);
+}
+
+.project-meta .num {
+  transition: color 0.3s var(--ease), text-shadow 0.3s var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .project:hover h3 {
+    transform: translateX(6px);
+  }
+  .project:hover .project-meta .num {
+    text-shadow: 0 0 18px rgba(217, 180, 106, 0.55);
+  }
+}
+
+/* Tag pills lift and pick up a faint gold edge. */
+.tag-pill {
+  transition: transform 0.3s var(--ease), border-color 0.3s var(--ease), background 0.3s var(--ease),
+    color 0.3s var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tag-pill:hover {
+    transform: translateY(-2px);
+    border-color: rgba(217, 180, 106, 0.5);
+    background: rgba(217, 180, 106, 0.09);
+    color: var(--silver);
+  }
+}
+
+/* Service cards: title warms to gold while the card is tilted. */
+.service-card h3 {
+  transition: color 0.35s var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .service-card:hover h3 {
+    color: var(--gold-hi);
+  }
+}
+
+/* Timeline chapter chips fill with gold as their row is hovered. */
+.timeline-item .n {
+  transition: background 0.3s var(--ease), border-color 0.3s var(--ease), color 0.3s var(--ease),
+    transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .timeline-item:hover .n {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #0a0a0b;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px -10px rgba(217, 180, 106, 0.7);
+  }
+}
+
+/* Toolkit bullets slide a hair on hover. */
+.toolkit-col li {
+  transition: color 0.25s var(--ease), transform 0.3s var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toolkit-col li:hover {
+    transform: translateX(4px);
+  }
+}
+
+/* Fact rows warm to a gold wash instead of the old blue. */
+@media (hover: hover) and (pointer: fine) {
+  .facts > div:hover {
+    background: linear-gradient(90deg, rgba(217, 180, 106, 0.09), rgba(217, 180, 106, 0.02) 70%, transparent);
+  }
+}
+
+/* Footer social buttons: dark glyph on the gold disc (AA contrast). */
+.footer-socials a {
+  transition: background 0.3s var(--ease), border-color 0.3s var(--ease), color 0.3s var(--ease),
+    transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .footer-socials a:hover {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #0a0a0b;
+    box-shadow: 0 10px 24px -12px rgba(217, 180, 106, 0.65);
+  }
+}
+
+/* Mobile menu rows: gold slide on tap/hover. */
+.mobile-panel nav a {
+  transition: color 0.25s var(--ease), padding-left 0.35s var(--ease), border-color 0.25s var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mobile-panel nav a:hover {
+    color: var(--gold-hi);
+    padding-left: 8px;
+    border-bottom-color: rgba(217, 180, 106, 0.4);
+  }
+}
+
+/* Copy button pops briefly when the value lands on the clipboard. */
+@keyframes copy-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.copy-btn.is-copied {
+  animation: copy-pop 0.4s var(--ease);
+  color: var(--mint);
+  border-color: rgba(127, 214, 180, 0.55);
+}
+
+/* Scroll-progress hairline gets a soft glow while it advances. */
+.scroll-progress {
+  box-shadow: 0 0 14px rgba(240, 211, 145, 0.5);
+}
+
+/* Form submit gets a brighter gold edge on hover. */
+.form-submit:hover {
+  box-shadow: 0 18px 38px -16px rgba(240, 211, 145, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+/* ---- FAQ responsive ----------------------------------------------------- */
+
+@media (max-width: 980px) {
+  .faq-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .faq-head > p {
+    justify-self: start;
+    max-width: 52ch;
+  }
+}
+
+@media (max-width: 640px) {
+  .faq-q {
+    gap: 12px;
+    padding: 18px 0 18px 12px;
+    font-size: 0.98rem;
+  }
+  .faq-ic {
+    width: 28px;
+    height: 28px;
+  }
+  .faq-a p {
+    padding: 0 4px 22px 44px;
+    font-size: 0.94rem;
+  }
+}
+
+/* ---- FAQ reduced motion ------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-a,
+  .faq-item::before,
+  .faq-ic,
+  .faq-q {
+    transition: none;
+  }
+  .hero h1 em,
+  .display em {
+    animation: none;
+    background-size: 100% 100%;
+  }
+
+  /* The older reduced-motion rule below sets `background: none`, which also
+     resets background-clip and turned every gradient <em> into a solid gold
+     box. Keep the text-clip and paint a flat gold fill instead. */
+  .hero h1 em,
+  .display em,
+  .stat b {
+    background-image: none;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: var(--gold-hi);
+    color: var(--gold-hi);
+  }
+
+  .stat b span:not(.count) {
+    -webkit-text-fill-color: var(--gold);
+    color: var(--gold);
+  }
+}

@@ -294,3 +294,47 @@ export const stats = [
   { value: "2", label: "Languages — English & Urdu" },
   { value: "3", label: "Disciplines — design, code, AI" },
 ];
+
+/* ------------------------------------------------------------------ */
+/* FAQ — common questions before a project starts                      */
+/* ------------------------------------------------------------------ */
+
+export type FaqItem = {
+  q: string;
+  a: string;
+};
+
+export const faqs: FaqItem[] = [
+  {
+    q: "What does a typical project cost?",
+    a: "It depends on scope, but every project gets a fixed quote up front — no hourly surprises. A focused landing page sits at the light end; a full web app or an AI agent with accounts and payments at the heavier end. Tell me what you need and you get an itemised number within a day, with what is and isn't included spelled out.",
+  },
+  {
+    q: "How long does a build take?",
+    a: "A one-page site usually ships in 1–2 weeks. A storefront or a multi-page marketing site takes 2–4 weeks, and a full application with authentication, dashboards and payments takes 4–8 weeks. You get a working staging link early, so progress is visible every week rather than only at the end.",
+  },
+  {
+    q: "What do you need from me to start?",
+    a: "A short brief is enough: what the product does, who it is for, and any brand assets or examples you like. If you do not have copy or a logo yet, I can help shape both. I will ask a few follow-up questions in a 20-minute call, then send the fixed quote and timeline.",
+  },
+  {
+    q: "Do you write the copy and handle design too?",
+    a: "Yes. Every project I ship is designed and written by me as well as built, so the layout, the words and the code agree with each other. If you already have copy or a designer, I work with what you have and refine it rather than starting from scratch.",
+  },
+  {
+    q: "Can you take over or rescue an existing project?",
+    a: "Often, yes. I regularly pick up half-finished or fragile codebases and get them to a shippable state — auditing what is there, fixing the worst breakage first, then improving structure. Send me the repository or a link and I will tell you honestly whether a rescue is worth it or a rebuild is cheaper.",
+  },
+  {
+    q: "Who owns the code and the data?",
+    a: "You do, completely. You get the source repository, the deployment setup and any accounts I created for you, handed over cleanly at the end. I keep no lock-in and no hidden dependencies — your project should be something you could hand to another developer and they would understand it.",
+  },
+  {
+    q: "What happens after launch?",
+    a: "Every project ships with a short handover document and a warranty window for anything that slips through in the first weeks. After that, an optional monthly retainer covers updates, monitoring, new features and the small improvements that always show up once real users arrive.",
+  },
+  {
+    q: "How do I start a project?",
+    a: "Use the form on this page or message me directly on WhatsApp or email. I reply within one working day with honest thoughts on what you need, a rough range and the next available start date. No sales call required unless you want one.",
+  },
+];
