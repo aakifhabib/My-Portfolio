@@ -196,3 +196,85 @@ export default function Preview({ kind }: { kind: PreviewKind }) {
       );
   }
 }
+
+/**
+ * The "rest of the page" that scrolls into view when a project preview is
+ * hovered or focused — the same mini UI, continued below its fold.
+ */
+export function PreviewBelow({ kind }: { kind: PreviewKind }) {
+  const content: Record<PreviewKind, { title: string; rows: [string, string][]; more: string }> = {
+    dukaanwhats: {
+      title: "More from this store",
+      rows: [
+        ["Embroidered Lawn — 3 pieces", "Rs. 4,200"],
+        ["Chiffon Dupatta — block print", "Rs. 1,900"],
+        ["Stitched Kurta — ready to wear", "Rs. 3,600"],
+        ["Silk Scarf — hand-finished", "Rs. 1,450"],
+        ["Cotton Tunic — everyday", "Rs. 2,750"],
+      ],
+      more: "24 products · Cash on delivery",
+    },
+    kaamhogaya: {
+      title: "More processes",
+      rows: [
+        ["Domicile Certificate", "Free"],
+        ["Character Certificate", "Rs. 500"],
+        ["Learner Driving Permit", "Rs. 900"],
+        ["Police Verification Report", "Rs. 400"],
+        ["Birth Certificate — union council", "Rs. 200"],
+      ],
+      more: "24 guides · 8 cities",
+    },
+    financify: {
+      title: "Recent transactions",
+      rows: [
+        ["Rent", "−45,000"],
+        ["Freelance invoice", "+82,000"],
+        ["Savings challenge", "64%"],
+        ["Utilities", "−9,300"],
+        ["FIRE tracker", "71%"],
+      ],
+      more: "Budget on track this month",
+    },
+    brandguardian: {
+      title: "More alerts",
+      rows: [
+        ["Reddit thread — founder mention", "Low"],
+        ["Instagram repost spike", "Med"],
+        ["Press article — positive", "+6%"],
+        ["Review site — 4.6 rating", "Low"],
+        ["TikTok duet — product demo", "+3%"],
+      ],
+      more: "Sentiment trending up",
+    },
+    asmain: {
+      title: "More from the collection",
+      rows: [
+        ["Meher Choker — gold plated", "Rs. 11,200"],
+        ["Sana Studs — pearl", "Rs. 3,900"],
+        ["Zoya Ring — rose gold", "Rs. 7,400"],
+        ["Noor Anklet — silver", "Rs. 5,100"],
+        ["Mira Bangles — set of 2", "Rs. 6,800"],
+      ],
+      more: "3 pages · 28 pieces",
+    },
+  };
+
+  const { title, rows, more } = content[kind];
+
+  return (
+    <div className="preview-below" data-tone={kind} aria-hidden="true">
+      <span className="preview-below-title">{title}</span>
+      <div className="preview-below-rows">
+        {rows.map(([name, value]) => (
+          <div className="preview-below-row" key={name}>
+            <i aria-hidden="true" />
+            {name}
+            <b>{value}</b>
+          </div>
+        ))}
+      </div>
+      <div className="preview-below-more">{more}</div>
+    </div>
+  );
+}

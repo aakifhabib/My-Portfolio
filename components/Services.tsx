@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { services } from "@/lib/content";
 import { ArrowUpRight } from "@/components/icons";
 
@@ -30,10 +31,20 @@ export default function Services() {
               key={service.index}
               className="service-card"
               data-reveal
-              style={{ ["--d" as string]: `${(i % 3) * 80}ms` }}
+              style={
+                {
+                  "--d": `${(i % 3) * 80}ms`,
+                  "--glow": service.glow,
+                  "--gd": `${(i % 3) * 0.9}s`,
+                  "--sd": `${i * 0.45}s`,
+                } as CSSProperties
+              }
             >
               <div className="service-top">
-                <span className="num">{service.index}</span>
+                <span className="service-id">
+                  <span className="service-spore" aria-hidden="true" />
+                  <span className="num">{service.index}</span>
+                </span>
                 <span className="service-arrow" aria-hidden="true">
                   <ArrowUpRight size={15} />
                 </span>

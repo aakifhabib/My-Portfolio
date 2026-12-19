@@ -1,6 +1,6 @@
 import { profile } from "@/lib/content";
 import { ArrowDown, ArrowUpRight, Asterisk, Mail } from "@/components/icons";
-import Tilt from "@/components/Tilt";
+import HoloCard from "@/components/HoloCard";
 
 export default function Hero() {
   return (
@@ -54,7 +54,7 @@ export default function Hero() {
 
         <div className="hero-visual">
           <div className="portrait-stage">
-            <Tilt max={3.5}>
+            <HoloCard className="portrait-holo" tone="ember">
               <figure className="portrait-frame">
                 <picture>
                   <source srcSet="/aakif.avif" type="image/avif" />
@@ -75,7 +75,7 @@ export default function Hero() {
                   <Asterisk size={30} className="asterisk" />
                 </figcaption>
               </figure>
-            </Tilt>
+            </HoloCard>
 
             <div className="hero-note" aria-hidden="false">
               <b>Currently building</b>
