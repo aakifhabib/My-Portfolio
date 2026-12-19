@@ -6,12 +6,15 @@
  * engine replaces it with a real simulation drawn on a canvas above the
  * supplied markup:
  *
- *   - three depth planes (far steel / mid gold / near bright gold). Each plane
- *     is a grid of independent streams — a falling head, an exponentially
- *     fading trail, per-cell glyph mutation at ~6 Hz, randomised spawn gaps and
- *     per-drop speed — so the field never falls in lockstep.
- *   - glyphs are pre-rendered into an atlas (katakana when the device has a CJK
- *     face, then digits and symbols; some mirrored, like the film's title
+ *   - the look is the on-screen hacker terminal from the films: classic
+ *     phosphor-green glyph streams (katakana + digits + latin) with white-hot
+ *     heads, edge to edge across the whole slab. Three depth planes (deep
+ *     green / phosphor green / bright green) each hold independent streams — a
+ *     falling head, an exponentially fading trail, per-cell glyph mutation at
+ *     ~6 Hz, randomised spawn gaps and per-drop speed — so the field never
+ *     falls in lockstep.
+ *   - glyphs are pre-rendered into an atlas (the self-hosted kana subset, then
+ *     digits, latin and symbols; some kana mirrored, like the film's title
  *     glyphs). A frame is only `drawImage` calls: no per-glyph text shaping.
  *     Heads draw from a hot atlas row plus an additive glow sprite.
  *   - the pointer pushes columns aside, lights the glyphs it passes and wakes
@@ -111,76 +114,82 @@ const RING_W = 32;
 
 const DESKTOP_LAYERS: LayerDef[] = [
   {
+    // far plane: dim, deep green, slow — reads as depth behind the others
     font: 10,
-    colW: 11,
-    rowH: 13,
-    speed: [3.5, 8],
-    len: [7, 18],
-    gap: [0.05, 1.5],
-    density: 0.96,
-    alpha: 0.3,
-    body: "159,180,201",
-    head: "219,231,244",
-    glow: "159,180,201",
+    colW: 12,
+    rowH: 14,
+    speed: [2.5, 6],
+    len: [6, 16],
+    gap: [0.12, 1.8],
+    density: 0.95,
+    alpha: 0.34,
+    body: "22,105,58",
+    head: "120,220,150",
+    glow: "30,150,80",
     parallax: 0.45,
   },
   {
+    // mid plane: the body of the rain — classic phosphor green
     font: 14,
-    colW: 14,
+    colW: 15,
     rowH: 18,
-    speed: [5.5, 12],
-    len: [9, 24],
-    gap: [0.2, 2.1],
-    density: 0.88,
-    alpha: 0.5,
-    body: "217,180,106",
-    head: "255,243,214",
-    glow: "240,211,145",
+    speed: [4, 9.5],
+    len: [8, 22],
+    gap: [0.25, 2.8],
+    density: 0.82,
+    alpha: 0.58,
+    body: "44,175,92",
+    head: "190,255,205",
+    glow: "60,235,120",
     parallax: 0.8,
   },
   {
+    // near plane: big, bright, fast — heads blow out to white-green
     font: 21,
     colW: 22,
     rowH: 27,
-    speed: [8, 17],
-    len: [11, 28],
-    gap: [0.4, 3.1],
-    density: 0.48,
-    alpha: 0.68,
-    body: "232,198,128",
-    head: "255,249,232",
-    glow: "240,211,145",
+    speed: [6.5, 14],
+    len: [10, 26],
+    gap: [0.5, 3.6],
+    density: 0.42,
+    alpha: 0.84,
+    body: "118,240,150",
+    head: "235,255,240",
+    glow: "150,255,175",
     parallax: 1.2,
   },
 ];
 
 const COMPACT_LAYERS: LayerDef[] = [
   {
+    // Phones stack the slab into one very tall, narrow column, so a stream has
+    // to be much longer (and columns denser) to cover the same share of the
+    // screen as on desktop.
     font: 13,
-    colW: 14,
+    colW: 13,
     rowH: 17,
-    speed: [4.5, 10],
-    len: [8, 20],
-    gap: [0.05, 1.5],
-    density: 0.72,
-    alpha: 0.46,
-    body: "217,180,106",
-    head: "255,243,214",
-    glow: "240,211,145",
+    speed: [3.5, 8],
+    len: [16, 40],
+    gap: [0.02, 1.1],
+    density: 0.95,
+    alpha: 0.56,
+    body: "44,175,92",
+    head: "190,255,205",
+    glow: "60,235,120",
     parallax: 0,
   },
   {
     font: 19,
-    colW: 20,
+    colW: 19,
     rowH: 25,
-    speed: [7, 14],
-    len: [10, 24],
-    gap: [0.4, 2.8],
-    density: 0.4,
-    alpha: 0.52,
-    body: "232,198,128",
-    head: "255,249,232",
-    glow: "240,211,145",
+    speed: [6, 12],
+    len: [16, 38],
+    gap: [0.2, 2.0],
+    density: 0.62,
+    alpha: 0.78,
+    body: "118,240,150",
+    head: "235,255,240",
+    glow: "150,255,175",
     parallax: 0,
   },
 ];
@@ -242,7 +251,8 @@ function glyphSpecs(hasKana: boolean): GlyphSpec[] {
     for (let cp = 0x30a1; cp <= 0x30f6; cp += 3) out.push({ ch: String.fromCodePoint(cp), mirror: true });
   }
   for (const ch of "0123456789") out.push({ ch, mirror: false });
-  for (const ch of ":=+-*<>|/\\#%$&?{}[]") out.push({ ch, mirror: false });
+  for (const ch of "ABCDEFGHJKLMNPQRSTUVWXYZ") out.push({ ch, mirror: false });
+  for (const ch of ":=+-*<>|/\\#%$&?{}[]()") out.push({ ch, mirror: false });
   return out;
 }
 
@@ -287,9 +297,9 @@ function buildGlow(def: LayerDef, dpr: number) {
   const c = cv.getContext("2d");
   if (!c) throw new Error("2d context unavailable");
   const g = c.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  g.addColorStop(0, `rgba(${def.glow}, 0.9)`);
-  g.addColorStop(0.28, `rgba(${def.glow}, 0.34)`);
-  g.addColorStop(0.62, `rgba(${def.glow}, 0.08)`);
+  g.addColorStop(0, `rgba(${def.glow}, 0.85)`);
+  g.addColorStop(0.2, `rgba(${def.glow}, 0.36)`);
+  g.addColorStop(0.48, `rgba(${def.glow}, 0.1)`);
   g.addColorStop(1, `rgba(${def.glow}, 0)`);
   c.fillStyle = g;
   c.fillRect(0, 0, size, size);
@@ -520,10 +530,10 @@ export function createMatrixRain(canvas: HTMLCanvasElement): MatrixRain | null {
 
           if (hot) {
             ctx.globalCompositeOperation = "lighter";
-            ctx.globalAlpha = Math.min(1, a * 0.8);
-            ctx.drawImage(sprite, cxg - glowR, cyg - glowR, glowR * 2, glowR * 2);
+            ctx.globalAlpha = Math.min(1, a * 0.72);
+            ctx.drawImage(sprite, cxg - glowR * 1.15, cyg - glowR * 1.15, glowR * 2.3, glowR * 2.3);
             ctx.globalCompositeOperation = "source-over";
-            ctx.globalAlpha = Math.min(1, a * 1.12);
+            ctx.globalAlpha = Math.min(1, a * 1.2);
             ctx.drawImage(atlas, gi * tileDev, tileDev, tileDev, tileDev, gx, gy, tile, tile);
           } else {
             ctx.globalAlpha = a;
