@@ -12,7 +12,7 @@ export default function Journey() {
         </div>
 
         <div className="journey-grid">
-          <div className="journey-intro" data-reveal>
+          <div className="journey-intro" data-reveal="left">
             <span className="eyebrow">How I got here</span>
             <h2 id="journey-title" className="display">
               From support desk to
@@ -30,11 +30,15 @@ export default function Journey() {
                   <b>
                     {stat.value.includes("+") ? (
                       <>
-                        {stat.value.replace("+", "")}
+                        <span className="count" data-count={stat.value.replace("+", "")}>
+                          {stat.value.replace("+", "")}
+                        </span>
                         <span>+</span>
                       </>
                     ) : (
-                      stat.value
+                      <span className="count" data-count={stat.value}>
+                        {stat.value}
+                      </span>
                     )}
                   </b>
                   <small>{stat.label}</small>
@@ -45,7 +49,7 @@ export default function Journey() {
 
           <ol className="timeline">
             {journey.map((step, i) => (
-              <li className="timeline-item" key={step.index} data-reveal style={{ ["--d" as string]: `${i * 70}ms` }}>
+              <li className="timeline-item" key={step.index} data-reveal="right" style={{ ["--d" as string]: `${i * 70}ms` }}>
                 <span className="n">{step.index}</span>
                 <div>
                   <h3>{step.title}</h3>

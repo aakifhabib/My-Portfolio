@@ -12,7 +12,7 @@ export default function About() {
         </div>
 
         <div className="about-grid">
-          <div className="about-intro" data-reveal>
+          <div className="about-intro" data-reveal="left">
             <span className="eyebrow">A little context</span>
             <h2 id="about-title" className="display">
               Curious by default.
@@ -28,7 +28,7 @@ export default function About() {
             </div>
           </div>
 
-          <div className="about-body" data-reveal style={{ ["--d" as string]: "120ms" }}>
+          <div className="about-body" data-reveal="right" style={{ ["--d" as string]: "120ms" }}>
             <p className="lead">
               I&apos;m 21, born on New Year&apos;s Day — which probably explains the urge to start fresh every
               January. I grew up taking things apart to see how they work.

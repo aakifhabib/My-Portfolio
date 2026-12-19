@@ -390,8 +390,10 @@ h2.display {
   position: sticky;
   top: 0;
   z-index: 50;
-  transition: background 0.35s var(--ease), border-color 0.35s var(--ease), backdrop-filter 0.35s var(--ease);
+  transition: background 0.35s var(--ease), border-color 0.35s var(--ease), backdrop-filter 0.35s var(--ease),
+    box-shadow 0.35s var(--ease), transform 0.45s var(--ease);
   border-bottom: 1px solid transparent;
+  will-change: transform;
 }
 
 .site-header.is-scrolled {
@@ -399,6 +401,16 @@ h2.display {
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
   backdrop-filter: blur(14px) saturate(1.2);
   border-bottom-color: var(--line);
+  box-shadow: 0 12px 34px -26px rgba(20, 19, 15, 0.45);
+}
+
+/* Tucks away while reading down, returns on the way up. */
+.site-header.is-hidden {
+  transform: translateY(-104%);
+}
+
+.site-header:focus-within {
+  transform: none;
 }
 
 .header-inner {
@@ -407,6 +419,11 @@ h2.display {
   justify-content: space-between;
   gap: 24px;
   height: 76px;
+  transition: height 0.35s var(--ease);
+}
+
+.site-header.is-scrolled .header-inner {
+  height: 64px;
 }
 
 .brand {
@@ -830,7 +847,6 @@ h2.display {
   max-width: 190px;
   box-shadow: 0 18px 34px -18px rgba(20, 19, 15, 0.7);
   border: 1px solid rgba(243, 239, 229, 0.14);
-  animation: float 7s ease-in-out infinite;
 }
 
 .hero-note b {
@@ -974,14 +990,242 @@ h2.display {
 
 .js [data-reveal] {
   opacity: 0;
-  transform: translateY(26px);
-  transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+  translate: 0 26px;
+  transition: opacity 0.9s var(--ease), translate 0.9s var(--ease), scale 0.9s var(--ease);
   transition-delay: var(--d, 0ms);
 }
 
 .js [data-reveal].is-revealed {
   opacity: 1;
-  transform: none;
+  translate: 0 0;
+}
+
+/* Direction variants — set with data-reveal="left" | "right" | "scale" */
+
+.js [data-reveal="left"] {
+  translate: -30px 0;
+}
+
+.js [data-reveal="right"] {
+  translate: 30px 0;
+}
+
+.js [data-reveal="scale"] {
+  translate: 0 18px;
+  scale: 0.955;
+}
+
+.js [data-reveal="left"].is-revealed,
+.js [data-reveal="right"].is-revealed {
+  translate: 0 0;
+}
+
+.js [data-reveal="scale"].is-revealed {
+  translate: 0 0;
+  scale: 1;
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em);
+    clip-path: inset(-0.2em -0.2em 100% -0.2em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(-0.2em -0.2em -0.4em -0.2em);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-side {
+  from {
+    opacity: 0;
+    transform: translateX(26px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes draw-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Hero entrance — runs on first paint, independent of JS. */
+
+.hero h1 .line {
+  animation: rise 1.15s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 130ms + 120ms);
+  will-change: transform, opacity;
+}
+
+.hero .availability {
+  animation: fade-up 0.8s var(--ease) both;
+}
+
+.hero .hero-lede {
+  animation: fade-up 0.9s var(--ease) both 0.42s;
+}
+
+.hero .hero-actions {
+  animation: fade-up 0.9s var(--ease) both 0.54s;
+}
+
+.hero .hero-meta {
+  animation: fade-up 0.9s var(--ease) both 0.66s;
+}
+
+.hero-visual {
+  animation: fade-side 1.1s var(--ease) both 0.22s;
+}
+
+.hero .hero-note {
+  animation: float 7s ease-in-out 1.4s infinite;
+}
+
+.hero .hero-foot {
+  animation: fade-up 0.9s var(--ease) both 0.8s;
+}
+
+.hero .orbit-badge {
+  animation: fade-up 0.9s var(--ease) both 0.5s;
+}
+
+/* Scroll progress hairline, driven by ScrollFX (--sp: 0 → 1). */
+
+.scroll-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--ember-deep), var(--ember-bright));
+  transform: scaleX(var(--sp, 0));
+  transform-origin: left;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+  pointer-events: none;
+}
+
+.site-header.is-scrolled .scroll-progress {
+  opacity: 1;
+}
+
+/* Timeline chapter underlines draw in on reveal. */
+
+.timeline-item::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--ember);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.1s var(--ease) calc(var(--d, 0ms) + 120ms);
+  pointer-events: none;
+}
+
+.timeline-item.is-revealed::after {
+  transform: scaleX(1);
+}
+
+/* Pointer spotlight on the dark service cards. */
+
+.service-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: radial-gradient(
+    340px circle at var(--mx, 50%) var(--my, 0%),
+    rgba(255, 140, 90, 0.2),
+    rgba(255, 140, 90, 0) 62%
+  );
+  opacity: 0;
+  transition: opacity 0.45s var(--ease);
+  pointer-events: none;
+}
+
+.service-card:hover::before {
+  opacity: 1;
+}
+
+.service-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Nav active pill slides in. */
+
+.main-nav a {
+  position: relative;
+}
+
+.main-nav a.is-active {
+  animation: nav-pop 0.45s var(--ease);
+}
+
+@keyframes nav-pop {
+  from {
+    transform: scale(0.94);
+    opacity: 0.6;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* Button sheen on hover. */
+
+.btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  transform: skewX(-18deg);
+  transition: left 0.7s var(--ease);
+  pointer-events: none;
+}
+
+.btn:hover::after {
+  left: 120%;
+}
+
+/* Stat counters keep their layout while ticking. */
+
+.stat b {
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- About ---------- */
@@ -2383,6 +2627,10 @@ h2.display {
   color: var(--ember);
 }
 
+.stat b span.count {
+  color: inherit;
+}
+
 .stat small {
   display: block;
   margin-top: 8px;
@@ -2935,6 +3183,13 @@ h2.display {
   }
 }
 
+@media (max-width: 1120px) {
+  .js [data-reveal="left"],
+  .js [data-reveal="right"] {
+    translate: 0 24px;
+  }
+}
+
 @media (max-width: 980px) {
   .main-nav {
     display: none;
@@ -2956,6 +3211,7 @@ h2.display {
   .hero-visual {
     justify-self: start;
     max-width: 430px;
+    animation-name: fade-up;
   }
 
   .about-grid,
@@ -3205,6 +3461,30 @@ h2.display {
 
   .js [data-reveal] {
     opacity: 1;
+    transform: none;
+    translate: none;
+    scale: none;
+  }
+
+  .hero h1 .line,
+  .hero .availability,
+  .hero .hero-lede,
+  .hero .hero-actions,
+  .hero .hero-meta,
+  .hero-visual,
+  .hero .hero-foot,
+  .hero .orbit-badge,
+  .hero .hero-note {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .timeline-item::after {
+    transform: scaleX(1);
+  }
+
+  .site-header.is-hidden {
     transform: none;
   }
 }
