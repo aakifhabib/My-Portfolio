@@ -8,7 +8,7 @@ import { useEffect } from "react";
  *  - pointer spotlight on the service cards (via --mx / --my)
  *  - 3D tilt + pointer-driven ratio vars on `[data-tilt]` surfaces
  *  - counts the stat figures up the first time they scroll into view
- * Everything is skipped for visitors who prefer reduced motion.
+ * Everything below the progress hairline is skipped for visitors who prefer reduced motion.
  */
 export default function ScrollFX() {
   useEffect(() => {
@@ -67,19 +67,43 @@ export default function ScrollFX() {
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
 
-    // Service-card spotlight
+    const onVisibility = () => {
+      if (document.hidden) return;
+      lastY = window.scrollY;
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    const cleanupScroll = () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+
+    // For reduced-motion visitors the progress hairline above is all that runs.
+    if (reduceMotion) return cleanupScroll;
+
+    // Service-card spotlight (batched to one read/write per frame)
     const cards = Array.from(document.querySelectorAll<HTMLElement>(".service-card"));
+    const moves = new Map<HTMLElement, PointerEvent>();
+    let cardFrame = 0;
+    const flushCards = () => {
+      cardFrame = 0;
+      moves.forEach((event, card) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${((event.clientX - rect.left) / rect.width) * 100}%`);
+        card.style.setProperty("--my", `${((event.clientY - rect.top) / rect.height) * 100}%`);
+      });
+      moves.clear();
+    };
     const onPointerMove = (event: PointerEvent) => {
       if (event.pointerType === "touch") return;
-      const card = event.currentTarget as HTMLElement;
-      const rect = card.getBoundingClientRect();
-      card.style.setProperty("--mx", `${((event.clientX - rect.left) / rect.width) * 100}%`);
-      card.style.setProperty("--my", `${((event.clientY - rect.top) / rect.height) * 100}%`);
+      moves.set(event.currentTarget as HTMLElement, event);
+      if (!cardFrame) cardFrame = window.requestAnimationFrame(flushCards);
     };
     cards.forEach((card) => card.addEventListener("pointermove", onPointerMove));
 
     // 3D tilt: any element with [data-tilt] leans toward the pointer and lifts
-    // its inner plane in Z. Skipped for touch and reduced-motion visitors.
+    // its inner plane in Z. Skipped for touch visitors.
     const tiltEls = Array.from(document.querySelectorAll<HTMLElement>("[data-tilt]"));
     const resetTilt = (el: HTMLElement) => {
       el.style.setProperty("--ratio-x", "0");
@@ -99,19 +123,17 @@ export default function ScrollFX() {
       el.classList.add("is-tilting");
     };
     const onTiltLeave = (event: PointerEvent) => resetTilt(event.currentTarget as HTMLElement);
-    if (!reduceMotion) {
-      tiltEls.forEach((el) => {
-        el.addEventListener("pointermove", onTiltMove);
-        el.addEventListener("pointerleave", onTiltLeave);
-        el.addEventListener("pointercancel", onTiltLeave);
-      });
-    }
+    tiltEls.forEach((el) => {
+      el.addEventListener("pointermove", onTiltMove);
+      el.addEventListener("pointerleave", onTiltLeave);
+      el.addEventListener("pointercancel", onTiltLeave);
+    });
 
     // Stat counters
     const counters = Array.from(document.querySelectorAll<HTMLElement>("[data-count]"));
     let counterObserver: IntersectionObserver | null = null;
 
-    if (!reduceMotion && "IntersectionObserver" in window && counters.length) {
+    if ("IntersectionObserver" in window && counters.length) {
       counterObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
@@ -140,24 +162,15 @@ export default function ScrollFX() {
       counters.forEach((el) => counterObserver?.observe(el));
     }
 
-    const onVisibility = () => {
-      if (document.hidden) return;
-      lastY = window.scrollY;
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      document.removeEventListener("visibilitychange", onVisibility);
+      cleanupScroll();
+      if (cardFrame) window.cancelAnimationFrame(cardFrame);
       cards.forEach((card) => card.removeEventListener("pointermove", onPointerMove));
-      if (!reduceMotion) {
-        tiltEls.forEach((el) => {
-          el.removeEventListener("pointermove", onTiltMove);
-          el.removeEventListener("pointerleave", onTiltLeave);
-          el.removeEventListener("pointercancel", onTiltLeave);
-        });
-      }
+      tiltEls.forEach((el) => {
+        el.removeEventListener("pointermove", onTiltMove);
+        el.removeEventListener("pointerleave", onTiltLeave);
+        el.removeEventListener("pointercancel", onTiltLeave);
+      });
       counterObserver?.disconnect();
     };
   }, []);

@@ -1,9 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/instrument-sans/wght.css";
-import "@fontsource/instrument-serif/latin-400.css";
-import "@fontsource/instrument-serif/latin-400-italic.css";
-import "@fontsource-variable/geist-mono/wght.css";
-import "@fontsource/noto-nastaliq-urdu/arabic-400.css";
+import "./fonts.css";
 import "./globals.css";
 import { profile, projects } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
@@ -67,10 +63,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f3efe5",
+  themeColor: "#06070e",
   width: "device-width",
   initialScale: 1,
-  colorScheme: "light",
+  colorScheme: "dark",
 };
 
 const structuredData = {

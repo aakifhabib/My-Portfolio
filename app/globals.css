@@ -2616,7 +2616,7 @@ h2.display {
 
 .service-card > * {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
 /* Bioluminescent aura: a soft breathing glow in the card's own colour. */
@@ -4191,4 +4191,502 @@ h2.display {
 /* Header over the shader: sits transparent on top of the waves at rest. */
 .site-header:not(.is-scrolled) {
   border-bottom-color: transparent;
+}
+
+/* ==========================================================================
+   Theme v3 — refinement pass
+   Glass panels, spectral hairlines, a tighter hero, section watermarks and
+   an accessible mobile menu. Builds on the prism-night tokens above.
+   ========================================================================== */
+
+/* The retired "midnight aurora" ink colour — tokens are near-black now, so
+   dark text on gold/cream fills should always pair with --paper. */
+::selection {
+  background: var(--ember);
+  color: var(--ink);
+}
+
+/* ---- Hero layout: bring the portrait up beside the copy and add a spectral
+        rule along the bottom edge so the section closes with intent. ---- */
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: clamp(640px, calc(100svh - var(--header-h)), 980px);
+  padding: clamp(44px, 6vw, 84px) 0 clamp(56px, 7vw, 104px);
+}
+
+.hero > .wrap {
+  width: min(1320px, calc(100% - 88px));
+}
+
+.hero-grid {
+  align-items: center;
+  gap: clamp(28px, 4.4vw, 64px);
+}
+
+.hero h1 {
+  margin-top: 22px;
+  font-size: clamp(2.9rem, min(6.6vw, 12.8vh), 6rem);
+  letter-spacing: -0.048em;
+  text-shadow: 0 2px 30px rgba(3, 4, 8, 0.55);
+}
+
+/* Keep "I design websites," on one line once the measure is wide enough;
+   below that it wraps naturally so it can never clip on phones. */
+@media (min-width: 760px) {
+  .hero h1 .line:first-child {
+    white-space: nowrap;
+  }
+}
+
+.hero h1 .line:last-child {
+  font-size: 0.94em;
+}
+
+.hero h1 em {
+  display: inline-block;
+  padding-right: 0.06em;
+  background: linear-gradient(96deg, var(--ember-bright) 0%, var(--gold) 32%, var(--rose) 64%, #b6a6ff 92%, #cdc2ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.display em {
+  background: linear-gradient(96deg, var(--ember-bright) 0%, var(--gold) 46%, var(--rose) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.on-dark .display em {
+  background-image: linear-gradient(96deg, var(--ember-bright) 0%, var(--rose) 100%);
+}
+
+.hero-lede {
+  margin-top: 24px;
+  max-width: 33rem;
+  color: color-mix(in oklab, var(--cream) 72%, var(--muted));
+  text-shadow: 0 1px 18px rgba(3, 4, 8, 0.6);
+}
+
+.hero-actions {
+  margin-top: 30px;
+  gap: 10px;
+}
+
+/* Primary hero CTA gets the prism gradient + sheen. */
+.hero-actions .btn:not(.btn--ghost) {
+  background: linear-gradient(100deg, var(--ember) 0%, var(--rose) 52%, var(--violet) 100%);
+  border-color: transparent;
+  color: var(--ink);
+  box-shadow: 0 16px 34px -16px rgba(255, 95, 143, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.hero-actions .btn:not(.btn--ghost):hover {
+  background: linear-gradient(100deg, var(--ember-bright) 0%, var(--rose) 52%, var(--violet) 100%);
+  border-color: transparent;
+  color: var(--ink);
+  box-shadow: 0 20px 44px -16px rgba(255, 95, 143, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.hero-actions .btn--ghost {
+  background: rgba(242, 243, 255, 0.06);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-color: rgba(196, 206, 255, 0.32);
+}
+
+.hero-actions .btn--ghost:hover {
+  background: var(--cream);
+  border-color: var(--cream);
+  color: var(--paper);
+}
+
+.hero-meta {
+  margin-top: clamp(30px, 4vw, 46px);
+  padding-top: 2px;
+  border-top: 1px solid rgba(196, 206, 255, 0.18);
+}
+
+.hero-meta > div {
+  padding-top: 14px;
+}
+
+.hero-meta .k {
+  color: color-mix(in oklab, var(--cream) 55%, var(--muted));
+}
+
+.hero-meta .v {
+  color: var(--cream);
+}
+
+/* Spectral bottom rule that ties the shader into the page. */
+.hero::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 95, 143, 0.5) 18%, rgba(255, 179, 71, 0.55) 42%, rgba(67, 224, 204, 0.45) 66%, rgba(143, 123, 255, 0.5) 84%, transparent);
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Availability chip: glass, not outline. */
+.availability {
+  background: rgba(6, 7, 14, 0.42);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-color: rgba(196, 206, 255, 0.28);
+}
+
+.availability .dot {
+  background: #39d98a;
+  box-shadow: 0 0 0 0 rgba(57, 217, 138, 0.55), 0 0 10px rgba(57, 217, 138, 0.8);
+}
+
+/* ---- Section rhythm: tighter, with a ghost index watermark ---- */
+
+.section {
+  padding: clamp(76px, 9vw, 132px) 0;
+}
+
+.section-head {
+  padding-top: 20px;
+  margin-bottom: 2px;
+}
+
+.section-head .idx {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.section-head .idx i {
+  font-style: normal;
+  color: var(--ember);
+  margin-right: 2px;
+}
+
+/* ---- Work: project rows get a glass surface so they read as cards ---- */
+
+.project {
+  padding: clamp(22px, 2.6vw, 34px);
+  border: 1px solid transparent;
+  border-radius: 28px;
+  transition: background 0.45s var(--ease), border-color 0.45s var(--ease), box-shadow 0.45s var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .project:hover {
+    background: linear-gradient(165deg, rgba(196, 206, 255, 0.055), rgba(196, 206, 255, 0.012));
+    border-color: rgba(196, 206, 255, 0.12);
+    box-shadow: 0 40px 90px -60px rgba(0, 0, 0, 0.9);
+  }
+}
+
+.project + .project {
+  margin-top: 6px;
+}
+
+.project-meta {
+  padding-bottom: 12px;
+}
+
+.project h3 {
+  margin-top: 14px;
+}
+
+/* ---- Services: cards get an inner top-light and a hover border sheen ---- */
+
+.service-card {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045), transparent 32%),
+    linear-gradient(165deg, rgba(196, 206, 255, 0.05), rgba(196, 206, 255, 0.012));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* ---- Journey: timeline numbers become chips; stats get a glow ---- */
+
+.timeline-item .n {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid rgba(196, 206, 255, 0.18);
+  background: rgba(6, 7, 14, 0.5);
+  color: var(--ember-bright);
+  font-size: 10px;
+}
+
+.stat {
+  background:
+    radial-gradient(120% 120% at 0% 0%, rgba(143, 123, 255, 0.1), transparent 60%),
+    var(--paper-2);
+}
+
+.stat b {
+  background: linear-gradient(120deg, var(--cream) 30%, var(--ember-bright) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.stat b span:not(.count) {
+  color: var(--ember);
+  -webkit-text-fill-color: var(--ember);
+}
+
+/* ---- Contact: tighten the form glass and give inputs a focus ring ---- */
+
+.contact-form {
+  border-color: rgba(196, 206, 255, 0.16);
+  box-shadow: 0 50px 100px -50px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.field input:hover,
+.field textarea:hover {
+  border-color: rgba(196, 206, 255, 0.42);
+}
+
+/* ---- Footer: spectral top hairline ---- */
+
+.site-footer {
+  position: relative;
+  border-top: 0;
+}
+
+.site-footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 95, 143, 0.4) 20%, rgba(255, 179, 71, 0.45) 44%, rgba(67, 224, 204, 0.35) 68%, rgba(143, 123, 255, 0.4) 86%, transparent);
+}
+
+/* ---- Header: glass pill nav when scrolled ---- */
+
+.site-header.is-scrolled {
+  background: rgba(6, 7, 14, 0.72);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+}
+
+.main-nav a.is-active {
+  background: linear-gradient(100deg, rgba(255, 179, 71, 0.18), rgba(255, 95, 143, 0.18));
+  box-shadow: inset 0 0 0 1px rgba(255, 179, 71, 0.34);
+  color: var(--cream);
+}
+
+.main-nav a.is-active span {
+  color: var(--ember-bright);
+}
+
+.header-cta {
+  background: linear-gradient(100deg, var(--ember) 0%, var(--rose) 100%);
+  color: var(--ink);
+}
+
+.header-cta:hover {
+  background: linear-gradient(100deg, var(--ember-bright) 0%, var(--rose) 100%);
+}
+
+.brand-mark {
+  background: linear-gradient(140deg, rgba(255, 179, 71, 0.95), rgba(255, 95, 143, 0.9));
+  color: var(--ink);
+  box-shadow: 0 8px 22px -10px rgba(255, 95, 143, 0.6);
+}
+
+.brand:hover .brand-mark {
+  background: linear-gradient(140deg, var(--rose), var(--violet));
+  color: var(--cream);
+}
+
+/* ---- Mobile menu: stop the page showing through the panel ---- */
+
+.mobile-panel {
+  background:
+    radial-gradient(80% 60% at 100% 0%, rgba(143, 123, 255, 0.16), transparent 62%),
+    radial-gradient(70% 50% at 0% 100%, rgba(255, 95, 143, 0.14), transparent 62%),
+    var(--ink);
+}
+
+.mobile-panel nav a span {
+  color: var(--ember);
+}
+
+/* ---- Marquee: pause on hover for readability, edge fades both sides ---- */
+
+.marquee::before,
+.marquee::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 96px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.marquee::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--paper-2), transparent);
+}
+
+.marquee::after {
+  right: 0;
+  background: linear-gradient(270deg, var(--paper-2), transparent);
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* ---- Focus visibility on dark glass ---- */
+
+:where(a, button, summary, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--ember-bright);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+/* ---- Skip link ---- */
+
+.skip-link {
+  background: var(--ember);
+  color: var(--ink);
+}
+
+/* ---- Small screens: hero min-height shouldn't trap content ---- */
+
+@media (max-width: 980px) {
+  .hero {
+    min-height: 0;
+  }
+
+  .hero > .wrap {
+    width: calc(100% - 56px);
+  }
+}
+
+/* Between the desktop two-column layout and the phone stack the meta row
+   gets too tight for three columns, so switch it to stacked key/value rows
+   early (the same treatment the base sheet uses for <=640px). */
+@media (max-width: 860px) {
+  .hero-meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero-meta > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 14px;
+    padding: 12px 0;
+    border-right: 0;
+    border-bottom: 1px solid rgba(196, 206, 255, 0.14);
+  }
+
+  .hero-meta > div + div {
+    padding-left: 0;
+  }
+
+  .hero-meta > div:last-child {
+    border-bottom: 0;
+  }
+
+  .hero-meta .v {
+    margin-top: 0;
+    text-align: right;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero > .wrap {
+    width: calc(100% - 40px);
+  }
+
+  .hero h1 {
+    font-size: clamp(2.6rem, 13vw, 4rem);
+  }
+
+  /* Fade the shader a little harder under the stacked scrim so the lede and
+     meta rows keep full contrast on phones. */
+  .hero-copy::before {
+    inset: -6% -14% -10% -14%;
+    background: radial-gradient(80% 74% at 46% 54%, rgba(5, 6, 12, 0.82), rgba(5, 6, 12, 0.5) 62%, rgba(5, 6, 12, 0) 88%);
+  }
+
+  .project {
+    padding: 18px 16px 22px;
+    border-radius: 22px;
+    background: linear-gradient(165deg, rgba(196, 206, 255, 0.045), rgba(196, 206, 255, 0.01));
+    border-color: rgba(196, 206, 255, 0.1);
+  }
+
+  .marquee::before,
+  .marquee::after {
+    width: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The static prism gradients are not motion, so the buttons keep them:
+     dropping them left dark text on a transparent fill. */
+  .hero h1 em,
+  .display em {
+    -webkit-text-fill-color: var(--ember-bright);
+    color: var(--ember-bright);
+    background: none;
+    filter: none;
+  }
+}
+
+/* ---- Bug fixes found in review ---- */
+
+/* The portrait's blur aura is inset -22% and deliberately bleeds past the
+   column, which made the document ~50px wider than the viewport. Clip the
+   hero on the horizontal axis only (clip, not hidden, so the backdrop can
+   still rise behind the header and nothing becomes scrollable). */
+.hero {
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+/* The dark-section aura drifted to z-index 0, but it is painted after the
+   content in DOM order, so it was tinting every service card's text. Keep
+   both card layers behind the content. */
+.service-card > * {
+  z-index: 2;
+}
+
+.service-card::after {
+  z-index: 0;
+}
+
+.service-card::before {
+  z-index: 1;
+}
+
+/* Header needs an explicit stacking context so its in-flow children (the
+   header rows) are never painted under the stage's 3D-transformed sections. */
+.site-header {
+  isolation: isolate;
+}
+
+/* Keep the decorative hero scrim inside the copy column on mid widths. */
+@media (max-width: 1180px) {
+  .hero-copy::before {
+    inset: -6% -6% -6% -14%;
+  }
 }

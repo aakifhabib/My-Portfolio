@@ -49,17 +49,25 @@ Preview the exported site with `npx serve out`.
 
 ```
 app/
-  layout.tsx        metadata, JSON-LD, fonts, MotionProvider
+  layout.tsx        metadata, JSON-LD, font preloads, MotionProvider
   page.tsx          section composition
+  fonts.css         @font-face rules for the hand-subset fonts in public/fonts
   globals.css       design tokens + all styling
   icon.svg          favicon
   robots.ts, sitemap.ts
 components/
-  Header, Hero, Marquee, Work, Previews, About, Services, Journey, Contact, ContactForm, CopyButton, Footer
-  Tilt, MotionProvider (client interactions), icons.tsx
+  Header, Hero, HeroBackdrop, Marquee, Work, Previews, About, Services, Journey, Contact, ContactForm, CopyButton, Footer
+  HoloCard, ScrollFX, MotionProvider (client interactions), icons.tsx
 lib/
   content.ts        all copy and data
   site.ts           canonical site URL
+  hero-shader/      GLSL for the WebGL hero backdrop
 public/
   aakif.jpg / .webp / .avif
+  fonts/            woff2 subsets (generated with scripts/subset-fonts.py)
+scripts/
+  subset-fonts.py   re-subset the fonts after copy changes
 ```
+
+Fonts are subset to the glyphs the site actually renders. After changing visible copy, re-run
+`pip install fonttools brotli && python3 scripts/subset-fonts.py` and commit the refreshed files in `public/fonts/`.
