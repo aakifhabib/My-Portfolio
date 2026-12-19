@@ -6562,3 +6562,395 @@ body::after {
     display: none;
   }
 }
+
+
+/* ==========================================================================
+   THEME v7 — About: the "sentence → portrait" scene
+   --------------------------------------------------------------------------
+   Same architecture as the reference approach page, re-expressed in the
+   Obsidian tokens:
+
+     * .about-scene is tall on purpose (it is the scroll runway); its pin is
+       sticky so the words stay in one viewport while the section scrolls.
+     * Default state = readable DOM: the sentence set large with a hanging
+       indent, the four notes stacked under it, the facts ending the slab.
+     * .about-scene.is-live (desktop, fine pointer, motion allowed) = the
+       canvas takeover: the sentence is painted on the canvas and the DOM copy
+       is folded into a screen-reader-only node (see AboutScene.tsx).
+     * prefers-reduced-motion / ≤900px = the "flat" state: no pin, no canvas,
+       the notes and sentence simply stack as a reading list.
+   ========================================================================== */
+
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* ---- The slab itself ---------------------------------------------------- */
+
+#about.about {
+  background:
+    radial-gradient(900px 620px at 100% 0%, rgba(217, 180, 106, 0.06), transparent 62%),
+    radial-gradient(760px 560px at 0% 100%, rgba(159, 180, 201, 0.055), transparent 66%),
+    var(--black-2);
+}
+
+#about.about.is-live {
+  /* the pinned scene is the section now: drop the slab padding around it */
+  background:
+    radial-gradient(1000px 700px at 50% 0%, rgba(217, 180, 106, 0.07), transparent 64%),
+    var(--obsidian);
+}
+
+/* Keep the ghost numeral and the head above the pinned canvas. */
+.about .wrap {
+  position: relative;
+  z-index: 2;
+}
+
+/* The scene has to break out of the slab's padding and clipping — a sticky pin
+   only travels inside an ancestor that does not clip, and on a full-width
+   title-and-number the text needs the whole viewport. `overflow: visible` on
+   the About slab is safe: the scene clips its own pin. */
+#about.about {
+  overflow: visible;
+  padding-inline: 0;
+}
+
+#about.about .about-scene,
+#about.about .wrap {
+  padding-inline: clamp(20px, 4.4vw, 72px);
+}
+
+/* ---- The scene ---------------------------------------------------------- */
+
+.about-scene {
+  position: relative;
+  margin-top: clamp(44px, 5.4vw, 76px);
+}
+
+.about-scene-pin {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(22px, 2.4vw, 34px);
+  width: min(1320px, 100%);
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4.4vw, 72px);
+}
+
+/* Off (no JS, phones, reduced motion): a plain reading list. The sentence is
+   always the first thing in the pin, notes follow, CTA closes. */
+.about-scene-sentence {
+  position: relative;
+  margin: 0;
+  max-width: 30ch;
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: clamp(1.9rem, 3.6vw, 3.5rem);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+  color: var(--silver-3);
+  text-wrap: pretty;
+  hanging-punctuation: first;
+  text-indent: 12%;
+  transition: color 0.25s linear;
+}
+
+.about-scene-sentence::first-line {
+  color: var(--silver);
+}
+
+.about-scene-frags {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(18px, 2vw, 28px);
+  margin-top: clamp(8px, 1vw, 18px);
+}
+
+.about-scene-frag {
+  padding: 18px 20px 20px;
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.028), rgba(255, 255, 255, 0.006));
+}
+
+.about-scene-frag .n {
+  display: block;
+  margin-bottom: 10px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.about-scene-frag h3 {
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  letter-spacing: -0.025em;
+  color: var(--silver);
+}
+
+.about-scene-frag p {
+  margin-top: 8px;
+  font-size: 0.93rem;
+  line-height: 1.6;
+  color: var(--silver-3);
+  text-wrap: pretty;
+}
+
+.about-scene-cta {
+  margin-top: 4px;
+}
+
+.about-scene-hint {
+  display: none;
+}
+
+/* ---- Live: the canvas takeover (desktop, fine pointer, motion allowed) --- */
+
+.about-scene.is-live {
+  /* the runway: one full viewport of scroll drives the scene, then it rests */
+  height: 220vh;
+  padding-inline: 0;
+  margin-top: clamp(20px, 2.4vw, 36px);
+}
+
+.about-scene.is-live .about-scene-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  display: block;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* While live, the pin's canvas is the section's own full-bleed background. */
+#about.about:has(.about-scene.is-live) {
+  padding-top: clamp(28px, 3vw, 48px);
+}
+
+.about-scene-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* While the canvas is live it paints the sentence itself, so the DOM copy is
+   folded into a screen-reader-only node — still in the document, never
+   painted twice. */
+.about-scene.is-live .about-scene-sentence {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  text-indent: 0 !important;
+  border: 0 !important;
+}
+
+/* Default (JS off / not live): the canvas must not float over the DOM. */
+.about-scene:not(.is-live) .about-scene-canvas {
+  display: none;
+}
+
+/* Notes become floating annotations on the pinned stage. */
+.about-scene.is-live .about-scene-frags {
+  position: absolute;
+  inset: 0;
+  display: block;
+  margin: 0;
+}
+
+/* JS drives `transform` (the small rise), so the centring lives on
+   `translate` — a separate property the animation leaves alone. */
+.about-scene.is-live .about-scene-frag {
+  position: absolute;
+  width: min(24vw, 330px);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  translate: -50% -50%;
+  opacity: 0;
+  visibility: hidden;
+  will-change: opacity, transform;
+}
+
+
+.about-scene.is-live .about-scene-frag .n {
+  display: block;
+  margin-bottom: 10px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.about-scene.is-live .about-scene-frag h3 {
+  font-size: clamp(1.15rem, 1.7vw, 1.5rem);
+}
+
+.about-scene.is-live .about-scene-frag p {
+  font-size: 0.92rem;
+  color: var(--silver-3);
+}
+
+.about-scene.is-live .about-scene-cta {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(70px, 9vh, 110px);
+  transform: translateX(-50%);
+  margin: 0;
+  z-index: 3;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.about-scene.is-live .about-scene-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  position: absolute;
+  left: 50%;
+  bottom: clamp(26px, 3.4vh, 40px);
+  transform: translateX(-50%);
+  z-index: 3;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--silver-4);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.about-scene.is-live .about-scene-hint::before {
+  content: "";
+  width: 1px;
+  height: 22px;
+  background: linear-gradient(180deg, var(--gold), transparent);
+  animation: about-hint 2.4s var(--ease) infinite;
+}
+
+@keyframes about-hint {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(-3px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(3px);
+  }
+}
+
+/* The facts strip that closes the scene, in both states. */
+.about-facts {
+  margin-top: clamp(36px, 4.4vw, 64px);
+}
+
+.about-scene.is-live + .wrap .about-facts {
+  margin-top: clamp(40px, 5vw, 72px);
+}
+
+/* ---- Flat / small screens: stack the notes --------------------------------- */
+
+@media (max-width: 900px) {
+  /* The first line's hanging indent cannot reflow the rest of the paragraph in
+     CSS, so on phones the sentence is set flush and just a touch smaller. */
+  .about-scene-sentence {
+    max-width: none;
+    font-size: clamp(1.4rem, 6.4vw, 2.3rem);
+    text-indent: 0;
+  }
+  .about-scene-frags {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .about-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- Reduced motion: no pin, no canvas, everything readable ---------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .about-scene,
+  .about-scene.is-live {
+    height: auto !important;
+    padding-inline: 0 !important;
+  }
+  .about-scene.is-live .about-scene-pin {
+    position: relative;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding-inline: clamp(20px, 4.4vw, 72px);
+    overflow: visible;
+  }
+  .about-scene .about-scene-canvas {
+    display: none !important;
+  }
+  .about-scene .about-scene-sentence {
+    position: relative !important;
+    width: auto !important;
+    height: auto !important;
+    clip: auto !important;
+    clip-path: none !important;
+    white-space: normal !important;
+    overflow: visible !important;
+  }
+  .about-scene.is-live .about-scene-frags {
+    position: relative;
+    inset: auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  /* inline `left/top` percentages from the component would shift the note
+     even in flow, so both axes are reset together with the transform. */
+  .about-scene.is-live .about-scene-frag {
+    position: relative;
+    inset: auto !important;
+    width: auto;
+    transform: none;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  .about-scene.is-live .about-scene-cta {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  .about-scene-hint {
+    display: none !important;
+  }
+}
