@@ -129,71 +129,8 @@ export default function Preview({ kind }: { kind: PreviewKind }) {
         </div>
       );
 
-    case "brandguardian":
-      return (
-        <div className="pv-bg preview-chrome">
-          <div className="pv-top">
-            <span className="pv-logo">
-              <i aria-hidden="true" /> BrandGuardian AI
-            </span>
-            <span className="pv-status">Monitoring</span>
-          </div>
-          <div className="pv-body">
-            <div className="pv-radar">
-              <i aria-hidden="true" />
-              <i aria-hidden="true" />
-              <i aria-hidden="true" />
-              <b>7-day scan</b>
-              <span>84%</span>
-            </div>
-            <div className="pv-alerts">
-              <small>Latest alerts</small>
-              <div className="pv-alert">
-                <i aria-hidden="true" /> Mention spike — X <b>High</b>
-              </div>
-              <div className="pv-alert">
-                <i aria-hidden="true" /> Negative thread <b>Med</b>
-              </div>
-              <div className="pv-alert">
-                <i aria-hidden="true" /> Sentiment up <b>+14%</b>
-              </div>
-            </div>
-          </div>
-        </div>
-      );
-
-    case "asmain":
     default:
-      return (
-        <div className="pv-asmain preview-chrome">
-          <div className="pv-top">
-            <span className="pv-logo">ASMAIN</span>
-            <span className="pv-cart">Bag · 2</span>
-          </div>
-          <div className="pv-hero">
-            <em>Elevate your style.</em>
-            <small>Gold-plated jewellery · Handpicked</small>
-          </div>
-          <div className="pv-grid">
-            <div className="pv-item">
-              <span className="pv-jewel" aria-hidden="true" />
-              <b>Aurora Ring</b>
-              <span>Rs. 8,900</span>
-            </div>
-            <div className="pv-item">
-              <span className="pv-jewel" aria-hidden="true" />
-              <b>Luna Pendant</b>
-              <span>Rs. 14,500</span>
-            </div>
-            <div className="pv-item">
-              <span className="pv-jewel" aria-hidden="true" />
-              <b>Noor Earrings</b>
-              <span>Rs. 6,200</span>
-            </div>
-          </div>
-          <div className="pv-cta">Checkout on WhatsApp</div>
-        </div>
-      );
+      return null;
   }
 }
 
@@ -235,28 +172,6 @@ export function PreviewBelow({ kind }: { kind: PreviewKind }) {
         ["FIRE tracker", "71%"],
       ],
       more: "Budget on track this month",
-    },
-    brandguardian: {
-      title: "More alerts",
-      rows: [
-        ["Reddit thread — founder mention", "Low"],
-        ["Instagram repost spike", "Med"],
-        ["Press article — positive", "+6%"],
-        ["Review site — 4.6 rating", "Low"],
-        ["TikTok duet — product demo", "+3%"],
-      ],
-      more: "Sentiment trending up",
-    },
-    asmain: {
-      title: "More from the collection",
-      rows: [
-        ["Meher Choker — gold plated", "Rs. 11,200"],
-        ["Sana Studs — pearl", "Rs. 3,900"],
-        ["Zoya Ring — rose gold", "Rs. 7,400"],
-        ["Noor Anklet — silver", "Rs. 5,100"],
-        ["Mira Bangles — set of 2", "Rs. 6,800"],
-      ],
-      more: "3 pages · 28 pieces",
     },
   };
 

@@ -7,8 +7,6 @@ const previewUrls: Record<string, string> = {
   dukaanwhats: "dukaanwhats.pk/s/premiumstore",
   kaamhogaya: "kaamhogaya-pk.vercel.app",
   financify: "financify-pro.web.app",
-  brandguardian: "brand-guardian-ai.streamlit.app",
-  asmain: "asmain-collection",
 };
 
 export default function Work() {
@@ -103,7 +101,7 @@ export default function Work() {
               </div>
             </div>
 
-            <div className="project-visual" data-reveal="scale" style={{ ["--d" as string]: "140ms" }}>
+            <div className="project-visual" data-reveal="scale" data-tilt style={{ ["--d" as string]: "140ms" }}>
               <HoloCard className="preview-holo" tone={project.featured ? "ember" : "gold"} auto={project.featured}>
                 <div className="preview">
                   <div className="preview-shell">
