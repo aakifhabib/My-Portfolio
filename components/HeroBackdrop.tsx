@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import * as THREE from "three";
+import { FRAGMENT_SHADER, QUAD_POSITIONS, VERTEX_SHADER } from "@/lib/hero-shader/shaders";
 
 /**
  * Animated WebGL backdrop for the hero.
@@ -21,46 +21,6 @@ import * as THREE from "three";
  * and pauses when the hero scrolls out of view.
  */
 
-const VERTEX_SHADER = /* glsl */ `
-attribute vec3 position;
-
-void main() {
-  gl_Position = vec4(position, 1.0);
-}
-`;
-
-const FRAGMENT_SHADER = /* glsl */ `
-precision highp float;
-
-uniform vec2 resolution;
-uniform float time;
-uniform float xScale;
-uniform float yScale;
-uniform float distortion;
-
-void main() {
-  vec2 p = (gl_FragCoord.xy * 2.0 - resolution) / min(resolution.x, resolution.y);
-  float d = length(p) * distortion;
-  float rx = p.x * (1.0 + d);
-  float gx = p.x;
-  float bx = p.x * (1.0 - d);
-  float r = 0.05 / abs(p.y + sin((rx + time) * xScale) * yScale);
-  float g = 0.05 / abs(p.y + sin((gx + time) * xScale) * yScale);
-  float b = 0.05 / abs(p.y + sin((bx + time) * xScale) * yScale);
-  gl_FragColor = vec4(r, g, b, 1.0);
-}
-`;
-
-/** Full-screen quad: two triangles covering clip space. */
-const QUAD_POSITIONS = [
-  -1.0, -1.0, 0.0,
-  1.0, -1.0, 0.0,
-  -1.0, 1.0, 0.0,
-  1.0, -1.0, 0.0,
-  -1.0, 1.0, 0.0,
-  1.0, 1.0, 0.0,
-];
-
 export default function HeroBackdrop() {
   const hostRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -72,9 +32,95 @@ export default function HeroBackdrop() {
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    let renderer: THREE.WebGLRenderer;
+    // three.js is the heaviest dependency on the site. Load it only once the
+    // browser is idle so it never competes with the hero's text and portrait
+    // for bandwidth or main-thread time; the CSS fallback washes underneath
+    // until the module resolves. If the visitor has already scrolled past the
+    // hero by then, skip the download altogether; they can still get it on
+    // the next visit (or when scrolling back up) from the browser cache.
+    const heroBottom = () => window.scrollY + window.innerHeight > 96;
+    const whenIdle: (fn: () => void) => () => void =
+      typeof window.requestIdleCallback === "function"
+        ? (fn) => {
+            const id = window.requestIdleCallback(fn, { timeout: 1800 });
+            return () => window.cancelIdleCallback(id);
+          }
+        : (fn) => {
+            const id = window.setTimeout(fn, 260);
+            return () => window.clearTimeout(id);
+          };
+
+    let disposed = false;
+    let cancelIdle: (() => void) | null = null;
+    let teardown: (() => void) | null = null;
+    let loading = false;
+
+    const mount = async () => {
+      const mod = await import("three");
+      if (disposed) return;
+      teardown = setup(mod, host, canvas, reduceMotion);
+    };
+
+    const schedule = () => {
+      if (disposed || teardown || loading) return;
+      cancelIdle = whenIdle(() => {
+        cancelIdle = null;
+        if (disposed || teardown || loading || !heroBottom()) return;
+        loading = true;
+        void mount().catch(() => {
+          loading = false;
+          /* chunk failed to load — the CSS fallback stays visible */
+        });
+      });
+    };
+
+    schedule();
+
+    // If the visitor scrolls back to the top after the first idle pass was
+    // skipped, try again then.
+    const onScroll = () => {
+      if (!teardown && !loading && !cancelIdle && heroBottom()) schedule();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    return () => {
+      disposed = true;
+      window.removeEventListener("scroll", onScroll);
+      cancelIdle?.();
+      teardown?.();
+    };
+  }, []);
+
+  return (
+    <div className="hero-backdrop" ref={hostRef} aria-hidden="true">
+      <canvas id="webgl-canvas" ref={canvasRef} />
+      <span className="hero-backdrop-fade" />
+    </div>
+  );
+}
+
+function setup(
+  mod: typeof import("three"),
+  host: HTMLDivElement,
+  canvas: HTMLCanvasElement,
+  reduceMotion: boolean,
+): () => void {
+  const {
+    BufferAttribute,
+    BufferGeometry,
+    DoubleSide,
+    Mesh,
+    OrthographicCamera,
+    RawShaderMaterial,
+    Scene,
+    Vector2,
+    WebGLRenderer,
+  } = mod;
+
+  {
+    let renderer: InstanceType<typeof WebGLRenderer>;
     try {
-      renderer = new THREE.WebGLRenderer({
+      renderer = new WebGLRenderer({
         canvas,
         alpha: true,
         antialias: false,
@@ -83,33 +129,33 @@ export default function HeroBackdrop() {
     } catch {
       // No WebGL (old browser, blocked GPU): the CSS fallback behind the
       // canvas stays visible, so simply bail out.
-      return;
+      return () => {};
     }
 
-    const scene = new THREE.Scene();
+    const scene = new Scene();
     // The vertex shader ignores camera matrices, but three still needs a
     // sane frustum for culling — so a normal orthographic camera it is.
-    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
+    const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
 
     const uniforms = {
-      resolution: { value: new THREE.Vector2(1, 1) },
+      resolution: { value: new Vector2(1, 1) },
       time: { value: 0 },
       xScale: { value: 1.0 },
       yScale: { value: 0.5 },
       distortion: { value: 0.1 },
     };
 
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(QUAD_POSITIONS), 3));
+    const geometry = new BufferGeometry();
+    geometry.setAttribute("position", new BufferAttribute(new Float32Array(QUAD_POSITIONS), 3));
 
-    const material = new THREE.RawShaderMaterial({
+    const material = new RawShaderMaterial({
       vertexShader: VERTEX_SHADER,
       fragmentShader: FRAGMENT_SHADER,
       uniforms,
-      side: THREE.DoubleSide,
+      side: DoubleSide,
     });
 
-    const mesh = new THREE.Mesh(geometry, material);
+    const mesh = new Mesh(geometry, material);
     mesh.frustumCulled = false;
     scene.add(mesh);
 
@@ -119,7 +165,7 @@ export default function HeroBackdrop() {
       // Cap the pixel ratio so 3x phones don't pay for a 3x fragment shader.
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.setSize(width, height, false);
-      const buffer = renderer.getDrawingBufferSize(new THREE.Vector2());
+      const buffer = renderer.getDrawingBufferSize(new Vector2());
       uniforms.resolution.value.set(buffer.x, buffer.y);
     };
 
@@ -208,12 +254,5 @@ export default function HeroBackdrop() {
       material.dispose();
       renderer.dispose();
     };
-  }, []);
-
-  return (
-    <div className="hero-backdrop" ref={hostRef} aria-hidden="true">
-      <canvas id="webgl-canvas" ref={canvasRef} />
-      <span className="hero-backdrop-fade" />
-    </div>
-  );
+  }
 }
