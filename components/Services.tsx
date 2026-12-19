@@ -1,0 +1,57 @@
+import { services } from "@/lib/content";
+import { ArrowUpRight } from "@/components/icons";
+
+export default function Services() {
+  return (
+    <section id="services" className="section services on-dark" aria-labelledby="services-title">
+      <div className="wrap">
+        <div className="section-head" data-reveal>
+          <span className="idx">
+            <i>03</i> Services
+          </span>
+          <span className="tag">What I can do for you</span>
+        </div>
+
+        <div className="services-lead">
+          <h2 id="services-title" className="display" data-reveal>
+            One person,
+            <br />
+            <em>six useful skills.</em>
+          </h2>
+          <p data-reveal style={{ ["--d" as string]: "100ms" }}>
+            Hire me for one lane or all of them. Usually, the best work happens when they overlap — a site that
+            talks to a sheet, a dashboard with an assistant inside it, an app with a brain.
+          </p>
+        </div>
+
+        <div className="service-grid">
+          {services.map((service, i) => (
+            <article
+              key={service.index}
+              className="service-card"
+              data-reveal
+              style={{ ["--d" as string]: `${(i % 3) * 80}ms` }}
+            >
+              <div className="service-top">
+                <span className="num">{service.index}</span>
+                <span className="service-arrow" aria-hidden="true">
+                  <ArrowUpRight size={15} />
+                </span>
+              </div>
+              <h3>{service.title}</h3>
+              <p>{service.description}</p>
+              <p className="service-outcome">{service.outcome}</p>
+              <div className="service-tags" aria-label="Capabilities">
+                {service.tags.map((tag) => (
+                  <span className="tag-pill" key={tag}>
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

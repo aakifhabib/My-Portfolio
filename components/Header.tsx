@@ -1,0 +1,130 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { nav, profile } from "@/lib/content";
+import { Asterisk, Mail } from "@/components/icons";
+
+export default function Header() {
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState<string>("");
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const sections = nav
+      .map((item) => document.getElementById(item.id))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (!sections.length || !("IntersectionObserver" in window)) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        });
+      },
+      { rootMargin: "-38% 0px -55% 0px", threshold: 0 },
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.style.overflow = open ? "hidden" : "";
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.documentElement.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <>
+      <header className={`site-header${scrolled ? " is-scrolled" : ""}`}>
+        <div className="wrap header-inner">
+          <a href="#top" className="brand" aria-label={`${profile.name} — back to top`} onClick={() => setOpen(false)}>
+            <span className="brand-mark" aria-hidden="true">
+              <Asterisk size={17} />
+            </span>
+            <span>
+              Muhammad Aakif
+              <small>Design · Code · AI</small>
+            </span>
+          </a>
+
+          <nav className="main-nav" aria-label="Primary">
+            {nav.map((item) => (
+              <a
+                key={item.id}
+                href={item.href}
+                className={active === item.id ? "is-active" : undefined}
+                aria-current={active === item.id ? "true" : undefined}
+              >
+                <span>{item.index}</span>
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          <a href="#contact" className="header-cta">
+            <span className="dot" aria-hidden="true" />
+            Let&apos;s talk
+          </a>
+
+          <button
+            type="button"
+            className="menu-toggle"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            onClick={() => setOpen((value) => !value)}
+          >
+            {open ? (
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                <path d="m6 6 12 12M18 6 6 18" />
+              </svg>
+            ) : (
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                <path d="M4 8h16M4 16h16" />
+              </svg>
+            )}
+          </button>
+        </div>
+      </header>
+
+      <div id="mobile-menu" className={`mobile-panel${open ? " is-open" : ""}`} aria-hidden={!open}>
+        <nav aria-label="Mobile">
+          {nav.map((item) => (
+            <a key={item.id} href={item.href} onClick={() => setOpen(false)}>
+              {item.label}
+              <span>{item.index}</span>
+            </a>
+          ))}
+        </nav>
+        <div className="mobile-meta">
+          <a href={`mailto:${profile.email}`} onClick={() => setOpen(false)}>
+            {profile.email}
+          </a>
+          <a href={profile.phoneHref} onClick={() => setOpen(false)}>
+            {profile.phoneDisplay}
+          </a>
+          <span>{profile.location}</span>
+          <a href="#contact" className="btn btn--ember" style={{ alignSelf: "flex-start", marginTop: 14 }} onClick={() => setOpen(false)}>
+            <Mail size={15} />
+            Start a project
+          </a>
+        </div>
+      </div>
+    </>
+  );
+}

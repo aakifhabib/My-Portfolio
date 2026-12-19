@@ -1,1 +1,65 @@
-# My-Portfolio
+# Muhammad Aakif — Portfolio
+
+A personal portfolio for **Muhammad Aakif** — website designer, app developer and AI builder from Rawalpindi, Pakistan.
+
+Built with **Next.js 16 (App Router)**, **React 19**, **TypeScript** and hand-written CSS (no UI kit), exported as a fully static site. Fonts are self-hosted, the portrait ships as AVIF/WebP with a JPG fallback, and every project preview is hand-built in HTML/CSS — so the page loads fast and makes no external requests.
+
+## Highlights
+
+- **Editorial design system** — warm paper, deep ink and an ember accent; Instrument Sans + Instrument Serif + Geist Mono, with Noto Nastaliq Urdu for the Urdu lines.
+- **Five real projects** — DukaanWhats, KaamHoGaya.pk, Financify Pro, BrandGuardian AI and Asmain Collection, each with a bespoke miniature UI preview, expandable highlights, tech stack and live/source links.
+- **Sections** — Hero with portrait, marquee, Selected Work, About (bilingual), Services (6 cards), Journey & toolkit, Contact with working form, Footer.
+- **Contact form** — validates on the client (with inline errors and a honeypot), then POSTs to [FormSubmit](https://formsubmit.co) AJAX, which emails **aakifhabib8844@gmail.com**. If delivery fails, visitors get a one-click fallback to email or WhatsApp — never a silent failure.
+- **Details** — sticky header with scroll-spy and mobile menu, scroll-reveal motion (respects `prefers-reduced-motion`), SEO metadata, Open Graph/Twitter tags, JSON-LD (`Person`, `WebSite`, `ProfilePage`, projects), `sitemap.xml`, `robots.txt` and an SVG favicon.
+
+## Contact form — one-time activation
+
+FormSubmit requires the recipient address to be activated once:
+
+1. Open the live site and submit the contact form with a real message.
+2. Check the **aakifhabib8844@gmail.com** inbox (including Spam / Promotions) for an email from FormSubmit and click **Activate Form**.
+3. Future submissions go straight to the inbox; `Reply` answers the visitor directly.
+
+Until activation, the form shows an honest error with the direct email and WhatsApp fallback. To change the recipient, update `FORM_ENDPOINT` in `components/ContactForm.tsx` and the address in `lib/content.ts`. After activation FormSubmit can also give you a random alias so the raw address is not in the page source.
+
+## Edit the content
+
+Almost everything — bio, facts, services, projects, journey, stats, contact details — lives in **`lib/content.ts`**. Layout is in `components/`, styles in `app/globals.css`, and the portrait in `public/aakif.{jpg,webp,avif}`.
+
+## Local development
+
+Requires Node 20.9+.
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # static export to ./out
+npm run lint
+npm run typecheck
+```
+
+Preview the exported site with `npx serve out`.
+
+## Deploy
+
+- **Vercel** — import `aakifhabib/My-Portfolio`; the Next.js preset works as-is (`output: "export"` is detected). Optionally set `NEXT_PUBLIC_SITE_URL` (for example `https://muhammad-aakif-portfolio.vercel.app`) so canonical/OG/sitemap URLs match the production domain. Default: `https://muhammad-aakif-portfolio.vercel.app`.
+- **Any static host** — upload the `out/` folder.
+
+## Structure
+
+```
+app/
+  layout.tsx        metadata, JSON-LD, fonts, MotionProvider
+  page.tsx          section composition
+  globals.css       design tokens + all styling
+  icon.svg          favicon
+  robots.ts, sitemap.ts
+components/
+  Header, Hero, Marquee, Work, Previews, About, Services, Journey, Contact, ContactForm, CopyButton, Footer
+  Tilt, MotionProvider (client interactions), icons.tsx
+lib/
+  content.ts        all copy and data
+  site.ts           canonical site URL
+public/
+  aakif.jpg / .webp / .avif
+```
