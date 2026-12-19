@@ -45,7 +45,7 @@ export default function About() {
               English and half اردو.
             </p>
 
-            <dl className="facts">
+            <dl className="facts" data-tilt>
               {facts.map((fact) => (
                 <div key={fact.label}>
                   <dt>{fact.label}</dt>
@@ -61,7 +61,13 @@ export default function About() {
 
         <div className="principles">
           {principles.map((principle, i) => (
-            <article className="principle" key={principle.index} data-reveal style={{ ["--d" as string]: `${i * 90}ms` }}>
+            <article
+              className="principle"
+              key={principle.index}
+              data-tilt
+              data-reveal
+              style={{ ["--d" as string]: `${i * 90}ms` }}
+            >
               <span className="n">{principle.index}</span>
               <h3>{principle.title}</h3>
               <p>{principle.text}</p>

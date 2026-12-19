@@ -49,7 +49,10 @@ export default function Journey() {
 
           <ol className="timeline">
             {journey.map((step, i) => (
-              <li className="timeline-item" key={step.index} data-reveal="right" style={{ ["--d" as string]: `${i * 70}ms` }}>
+              <li
+                className="timeline-item"
+                key={step.index}
+                data-reveal="right" style={{ ["--d" as string]: `${i * 70}ms` }}>
                 <span className="n">{step.index}</span>
                 <div>
                   <h3>{step.title}</h3>

@@ -7,7 +7,7 @@ export default function Footer() {
   return (
     <footer className="site-footer">
       <div className="wrap">
-        <div className="footer-top">
+        <div className="footer-top" data-reveal>
           <a href="#top" className="brand" aria-label={`${profile.name} — back to top`}>
             <span className="brand-mark" aria-hidden="true">
               <Asterisk size={17} />
@@ -42,7 +42,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="footer-bottom">
+        <div className="footer-bottom" data-reveal style={{ ["--d" as string]: "120ms" }}>
           <span>© {year} Muhammad Aakif — Rawalpindi, Pakistan</span>
           <span>Designed &amp; built from scratch · Next.js</span>
           <a href="#top">

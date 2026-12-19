@@ -29,7 +29,8 @@ export default function Services() {
           {services.map((service, i) => (
             <article
               key={service.index}
-              className="service-card"
+              className="service-card tilt tilt-3d"
+              data-tilt
               data-reveal
               style={
                 {

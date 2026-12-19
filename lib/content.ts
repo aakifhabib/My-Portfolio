@@ -145,7 +145,7 @@ export const services: Service[] = [
 /* Selected work                                                       */
 /* ------------------------------------------------------------------ */
 
-export type PreviewKind = "dukaanwhats" | "kaamhogaya" | "financify" | "brandguardian" | "asmain";
+export type PreviewKind = "dukaanwhats" | "kaamhogaya" | "financify";
 
 export type Project = {
   slug: string;
@@ -231,47 +231,6 @@ export const projects: Project[] = [
     ],
     stack: ["HTML", "CSS", "JavaScript", "Firebase Auth", "Chart.js"],
     links: { source: "https://github.com/aakifhabib/nexusdeals.github.io" },
-  },
-  {
-    slug: "brandguardian-ai",
-    index: "04",
-    title: "BrandGuardian AI",
-    tagline: "An AI watchdog for brand reputation",
-    category: "AI · Python",
-    year: "2025",
-    preview: "brandguardian",
-    featured: false,
-    summary:
-      "A Streamlit command centre that watches what the internet says about a brand, scores the sentiment behind every mention and raises the alarm before a spike becomes a crisis.",
-    highlights: [
-      "Threat analysis across X/Twitter, Instagram, Facebook, Reddit, TikTok, LinkedIn and Google Analytics.",
-      "Sentiment scoring on every mention with a seven-day threat timeline and platform distribution charts.",
-      "Alert feed, crisis protocol and prioritised recommendations.",
-      "Per-user API keys stored in a Fernet-encrypted vault, with subscription tiers and an admin console.",
-      "OpenAI-powered analysis layer, enabled with your own key.",
-    ],
-    stack: ["Python", "Streamlit", "Plotly", "TextBlob", "OpenAI API", "Cryptography"],
-    links: { source: "https://github.com/aakifhabib/brand-guardian-ai" },
-  },
-  {
-    slug: "asmain-collection",
-    index: "05",
-    title: "Asmain Collection",
-    tagline: "A jewellery storefront with WhatsApp checkout",
-    category: "Storefront · Front-end",
-    year: "2026",
-    preview: "asmain",
-    featured: false,
-    summary:
-      "A boutique shop window for a jewellery label — dark and gold, quick to browse, and ending every visit in a ready-to-send WhatsApp order.",
-    highlights: [
-      "Product catalogue with category filters, sale badges and a quick-view modal.",
-      "Cart saved in the browser that survives a refresh, with quantity controls and running totals.",
-      "Checkout builds an itemised WhatsApp message — the customer just hits send.",
-      "Toast feedback, mobile drawer navigation and a newsletter capture.",
-    ],
-    stack: ["HTML", "CSS", "JavaScript", "localStorage", "WhatsApp deep links"],
-    links: { source: "https://github.com/aakifhabib/asmain-collection" },
   },
 ];
 

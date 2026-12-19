@@ -77,7 +77,7 @@ export default function Contact() {
             </div>
           </div>
 
-          <div data-reveal="right" style={{ ["--d" as string]: "120ms" }}>
+          <div data-reveal="right" data-tilt style={{ ["--d" as string]: "120ms" }}>
             <ContactForm />
           </div>
         </div>
