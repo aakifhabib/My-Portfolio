@@ -2,10 +2,12 @@ import { profile } from "@/lib/content";
 import { ArrowUpRight, Mail, MapPin, Phone, WhatsApp } from "@/components/icons";
 import ContactForm from "@/components/ContactForm";
 import CopyButton from "@/components/CopyButton";
+import MatrixRain from "@/components/MatrixRain";
 
 export default function Contact() {
   return (
     <section id="contact" className="section contact on-dark" aria-labelledby="contact-title">
+      <MatrixRain />
       <div className="wrap">
         <div className="section-head" data-reveal data-num="05">
           <span className="idx">

@@ -6145,3 +6145,812 @@ body::after {
     color: var(--gold);
   }
 }
+
+/* ==========================================================================
+   THEME v6 — Contact: "data rain" backdrop
+   --------------------------------------------------------------------------
+   The supplied markup is kept verbatim: one .matrix-container holding five
+   .matrix-pattern sheets of forty empty .matrix-column divs each. Those
+   classes were unused before, so everything that makes the effect work is
+   defined here:
+
+     * .matrix-column::before paints a wrapped run of monospace glyphs (one
+       glyph per line via a 1ch-wide box) — the columns stay empty in JSX.
+     * five pattern sheets are five depth planes: small/dim/slow behind,
+       large/bright/quick in front. Only the visible strata keep columns
+       mounted on screen (see the nth-child display rules).
+     * the fall is a single transform keyframe per column; duration, delay
+       and opacity are handed out in eight staggered groups so the drops
+       never sync up. Delays are negative, so the rain is mid-flight on load.
+     * colours are the Obsidian champagne gold, bright head to transparent
+       tail, so the effect belongs to the slab instead of fighting it. The
+       glass form and a scrim keep the copy and inputs fully legible.
+   ========================================================================== */
+
+.contact.section {
+  --matrix-head: rgba(240, 211, 145, 0.95);
+  --matrix-mid: rgba(217, 180, 106, 0.74);
+  --matrix-tail: rgba(168, 132, 47, 0);
+  background:
+    radial-gradient(1100px 720px at 86% -6%, rgba(217, 180, 106, 0.15), transparent 62%),
+    radial-gradient(880px 680px at -4% 104%, rgba(159, 180, 201, 0.1), transparent 66%),
+    linear-gradient(180deg, #050506 0%, #08080a 46%, #060607 100%);
+}
+
+.contact.section.is-inview {
+  border-color: rgba(217, 180, 106, 0.2);
+}
+
+/* ---- The rain layer ------------------------------------------------------ */
+
+.contact .matrix-container {
+  --matrix-travel: 100vh;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000 12%, #000 72%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000 12%, #000 72%, rgba(0, 0, 0, 0) 100%);
+}
+
+/* Travel exactly one container height so every run enters and leaves cleanly;
+   older engines fall back to 100vh from the rule above. */
+@supports (height: 1cqh) {
+  .contact .matrix-container {
+    --matrix-travel: 100cqh;
+  }
+}
+
+/* Scrim: darkens the rain under the copy column, keeps it bright at the
+   edges and behind the form's shoulders. */
+.contact .matrix-container::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  background:
+    radial-gradient(760px 560px at 26% 56%, rgba(5, 5, 6, 0.82), rgba(5, 5, 6, 0.3) 60%, transparent 100%),
+    linear-gradient(90deg, rgba(5, 5, 6, 0.5) 0%, rgba(5, 5, 6, 0) 30%, rgba(5, 5, 6, 0) 74%, rgba(5, 5, 6, 0.42) 100%);
+}
+
+.contact .matrix-pattern {
+  position: absolute;
+  inset: 0;
+  z-index: var(--matrix-z, 1);
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-weight: 500;
+  pointer-events: none;
+  opacity: var(--matrix-op, 0.4);
+}
+
+/* Depth planes: size, speed scale, brightness and column density. */
+.contact .matrix-pattern:nth-child(1) {
+  --matrix-z: 1;
+  --matrix-op: 0.42;
+  --p-size: 9px;
+  --p-scale: 2.2;
+  --matrix-head: rgba(217, 180, 106, 0.9);
+  --matrix-mid: rgba(168, 132, 47, 0.6);
+}
+.contact .matrix-pattern:nth-child(2) {
+  --matrix-z: 2;
+  --matrix-op: 0.46;
+  --p-size: 11px;
+  --p-scale: 1.75;
+  --matrix-head: rgba(217, 180, 106, 0.95);
+  --matrix-mid: rgba(168, 132, 47, 0.66);
+}
+.contact .matrix-pattern:nth-child(3) {
+  --matrix-z: 3;
+  --matrix-op: 0.54;
+  --p-size: 13px;
+  --p-scale: 1.4;
+  --matrix-head: rgba(240, 211, 145, 0.95);
+  --matrix-mid: rgba(217, 180, 106, 0.7);
+}
+.contact .matrix-pattern:nth-child(4) {
+  --matrix-z: 4;
+  --matrix-op: 0.56;
+  --p-size: 16px;
+  --p-scale: 1.12;
+  --matrix-head: rgba(240, 211, 145, 0.98);
+  --matrix-mid: rgba(217, 180, 106, 0.72);
+}
+.contact .matrix-pattern:nth-child(5) {
+  --matrix-z: 5;
+  --matrix-op: 0.6;
+  --p-size: 20px;
+  --p-scale: 0.84;
+  --matrix-head: rgba(240, 211, 145, 1);
+  --matrix-mid: rgba(217, 180, 106, 0.78);
+}
+
+/* Far planes keep all forty columns; nearer planes thin out so the close,
+   big glyphs stay sparse. Columns remain in the markup — only hidden here. */
+.contact .matrix-pattern:nth-child(3) .matrix-column:nth-child(odd),
+.contact .matrix-pattern:nth-child(4) .matrix-column:nth-child(odd),
+.contact .matrix-pattern:nth-child(5) .matrix-column:not(:nth-child(4n + 1)) {
+  display: none;
+}
+
+.contact .matrix-column {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  opacity: var(--col-o, 1);
+}
+
+.contact .matrix-column::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1.2ch;
+  translate: -50% 0;
+  text-align: center;
+  word-break: break-all;
+  white-space: normal;
+  font-family: inherit;
+  font-size: var(--p-size, 12px);
+  line-height: 1.22;
+  color: transparent;
+  background-image: linear-gradient(
+    180deg,
+    var(--matrix-head) 0%,
+    var(--matrix-mid) 24%,
+    rgba(168, 132, 47, 0.32) 58%,
+    var(--matrix-tail) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: matrix-fall calc(var(--col-dur, 10s) * var(--p-scale, 1)) linear var(--col-del, 0s) infinite;
+}
+
+/* Only rain while the slab is on screen: ScrollFX toggles .is-inview as the
+   section enters, so the columns rest off-screen and resume where they left
+   off. (Without JS they simply hold their mid-flight frame.) */
+.contact:not(.is-inview) .matrix-column::before {
+  animation-play-state: paused;
+}
+
+@keyframes matrix-fall {
+  from {
+    transform: translateY(-101%);
+  }
+  to {
+    transform: translateY(var(--matrix-travel));
+  }
+}
+
+/* Eight staggered groups: each column gets its own duration, negative delay
+   and brightness so no two drops ever line up. */
+.contact .matrix-column:nth-child(8n + 1) {
+  --col-dur: 11s;
+  --col-del: -2.1s;
+  --col-o: 0.78;
+}
+.contact .matrix-column:nth-child(8n + 2) {
+  --col-dur: 8.5s;
+  --col-del: -5.4s;
+  --col-o: 1;
+}
+.contact .matrix-column:nth-child(8n + 3) {
+  --col-dur: 13s;
+  --col-del: -0.6s;
+  --col-o: 0.66;
+}
+.contact .matrix-column:nth-child(8n + 4) {
+  --col-dur: 9.6s;
+  --col-del: -7.8s;
+  --col-o: 0.9;
+}
+.contact .matrix-column:nth-child(8n + 5) {
+  --col-dur: 12.2s;
+  --col-del: -3.4s;
+  --col-o: 0.72;
+}
+.contact .matrix-column:nth-child(8n + 6) {
+  --col-dur: 7.8s;
+  --col-del: -8.9s;
+  --col-o: 1;
+}
+.contact .matrix-column:nth-child(8n + 7) {
+  --col-dur: 14.5s;
+  --col-del: -4.7s;
+  --col-o: 0.62;
+}
+.contact .matrix-column:nth-child(8n + 8) {
+  --col-dur: 10.4s;
+  --col-del: -6.3s;
+  --col-o: 0.86;
+}
+
+/* Plane 1 glyph runs */
+.contact .matrix-pattern:nth-child(1) .matrix-column:nth-child(5n + 1)::before {
+  content: "100111111110011010011111100101001101111101110100010101010000011011110111100100011010101";
+}
+.contact .matrix-pattern:nth-child(1) .matrix-column:nth-child(5n + 2)::before {
+  content: "00111111111010110110110001101111000111101110101101111111011100000111";
+}
+.contact .matrix-pattern:nth-child(1) .matrix-column:nth-child(5n + 3)::before {
+  content: "1100010100100101011101000000111010110100101111010000101000010010111001111001000001110000001111000";
+}
+.contact .matrix-pattern:nth-child(1) .matrix-column:nth-child(5n + 4)::before {
+  content: "00110101101011011111001011110111100000100010000111110111001010001001100110011101000101";
+}
+.contact .matrix-pattern:nth-child(1) .matrix-column:nth-child(5n + 5)::before {
+  content: "0001010110110001101111111111001001010100001001010000111010101000111011001111000110001";
+}
+/* Plane 2 glyph runs */
+.contact .matrix-pattern:nth-child(2) .matrix-column:nth-child(5n + 1)::before {
+  content: "CF24649AE8559D8A6D9511EF5ED944B6CC812B0270EC6BF782818118928633B4CD42274";
+}
+.contact .matrix-pattern:nth-child(2) .matrix-column:nth-child(5n + 2)::before {
+  content: "C04047A7B604DEE061F23B02970E2E060FC576319CB18DEB541E7377BCDB9D81241C4CA4A192595059BB720F1";
+}
+.contact .matrix-pattern:nth-child(2) .matrix-column:nth-child(5n + 3)::before {
+  content: "4F15AD744BBD63A4DB6142C1CB5CC71867C9D76A8059472B65851FC3BBA4E81CA4A348F50437F81D34";
+}
+.contact .matrix-pattern:nth-child(2) .matrix-column:nth-child(5n + 4)::before {
+  content: "6063A375A5FFEF4D00B63D1A65E9395059302586788F3B3C75E87CDAF00CA1";
+}
+.contact .matrix-pattern:nth-child(2) .matrix-column:nth-child(5n + 5)::before {
+  content: "B1B99AE6B0ABF2A051030E2BB077095FDF986489C92335E2E7E981C5C2";
+}
+/* Plane 3 glyph runs */
+.contact .matrix-pattern:nth-child(3) .matrix-column:nth-child(5n + 1)::before {
+  content: "1472833661934751157440416728863253686532064";
+}
+.contact .matrix-pattern:nth-child(3) .matrix-column:nth-child(5n + 2)::before {
+  content: "46615200534800891375068747487393012909401451371221";
+}
+.contact .matrix-pattern:nth-child(3) .matrix-column:nth-child(5n + 3)::before {
+  content: "609104424446501535049858698382008554170111684141408321895248882096140203";
+}
+.contact .matrix-pattern:nth-child(3) .matrix-column:nth-child(5n + 4)::before {
+  content: "091429399592824124306521667836537632908916924659507534819579201113643";
+}
+.contact .matrix-pattern:nth-child(3) .matrix-column:nth-child(5n + 5)::before {
+  content: "773790853066287866890610712177511389492293578793";
+}
+/* Plane 4 glyph runs */
+.contact .matrix-pattern:nth-child(4) .matrix-column:nth-child(5n + 1)::before {
+  content: "|=%1&+=1+<%0+[\\+*++[|/1{}<110{>%0;0;/\\|00/:&%#/=:*[\\";
+}
+.contact .matrix-pattern:nth-child(4) .matrix-column:nth-child(5n + 2)::before {
+  content: "+\\]&}/=\\{/{1<[#=\\0>\\=1\\|]}=[<;>;\\%%&+&/}#><*>+";
+}
+.contact .matrix-pattern:nth-child(4) .matrix-column:nth-child(5n + 3)::before {
+  content: "[0*]>]/*1#%[|1<}=>\\:];}}0#*|{{;]\\:";
+}
+.contact .matrix-pattern:nth-child(4) .matrix-column:nth-child(5n + 4)::before {
+  content: ">*]{<:/*:]:}\\&;%**<}*:];{|*;*#<[*][{";
+}
+.contact .matrix-pattern:nth-child(4) .matrix-column:nth-child(5n + 5)::before {
+  content: "={[>*<:/0{{01#:\\/;<}=}%}#:{1/]\\&<|:[<:%<;=}%}[\\1[";
+}
+/* Plane 5 glyph runs */
+.contact .matrix-pattern:nth-child(5) .matrix-column:nth-child(5n + 1)::before {
+  content: "5879026290865619918971081032044";
+}
+.contact .matrix-pattern:nth-child(5) .matrix-column:nth-child(5n + 2)::before {
+  content: "115486994892581199228601115773359";
+}
+.contact .matrix-pattern:nth-child(5) .matrix-column:nth-child(5n + 3)::before {
+  content: "911565541652234487363385592170338";
+}
+.contact .matrix-pattern:nth-child(5) .matrix-column:nth-child(5n + 4)::before {
+  content: "185290652733041716230451388015";
+}
+.contact .matrix-pattern:nth-child(5) .matrix-column:nth-child(5n + 5)::before {
+  content: "60762744764690848471595703828932089304";
+}
+
+/* ---- Section restyle that goes with the rain ---------------------------- */
+
+/* Monospace "log line" hover on the contact rows: a gold wash sweeps in from
+   the left edge while the arrow pill lights up (existing rule). */
+.contact-line {
+  margin-inline: -10px;
+  padding-inline: 10px;
+  border-radius: 12px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contact-line:hover {
+    background: linear-gradient(90deg, rgba(217, 180, 106, 0.085), rgba(217, 180, 106, 0) 68%);
+    padding-left: 18px;
+  }
+}
+
+/* Terminal glass: the form reads as a panel floating over the rain — darker
+   fill, gold hairline, and a faint inner frame. */
+.contact-form {
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(217, 180, 106, 0.12), transparent 58%),
+    radial-gradient(90% 80% at 0% 100%, rgba(159, 180, 201, 0.07), transparent 62%),
+    linear-gradient(165deg, rgba(19, 19, 23, 0.94), rgba(8, 8, 9, 0.97));
+  border-color: rgba(217, 180, 106, 0.2);
+  box-shadow:
+    0 54px 110px -54px rgba(0, 0, 0, 1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 0 0 1px rgba(217, 180, 106, 0.05);
+}
+
+.contact-form::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border-radius: 18px;
+  border: 1px solid rgba(217, 180, 106, 0.1);
+  pointer-events: none;
+}
+
+.contact-form .form-head span {
+  color: var(--gold);
+}
+
+/* The eyebrow's leading dash picks up a soft glow against the rain. */
+.contact .eyebrow::before {
+  box-shadow: 0 0 12px rgba(240, 211, 145, 0.75);
+}
+
+.contact .display em {
+  text-shadow: 0 0 34px rgba(240, 211, 145, 0.28);
+}
+
+/* ---- Matrix responsive --------------------------------------------------- */
+
+@media (max-width: 900px) {
+  /* Narrower slabs get fewer depth planes so the glyphs never crowd the copy:
+     the two far planes drop out and the mid plane keeps every other column. */
+  .contact .matrix-pattern:nth-child(1),
+  .contact .matrix-pattern:nth-child(2) {
+    display: none;
+  }
+  .contact .matrix-pattern:nth-child(3) .matrix-column:nth-child(odd) {
+    display: none;
+  }
+  .contact .matrix-container {
+    opacity: 0.8;
+  }
+  /* Single-column layout: the copy sits over the full width, so the scrim
+     deepens and the rain stays a texture behind it. */
+  .contact .matrix-container::after {
+    background:
+      linear-gradient(180deg, rgba(5, 5, 6, 0.52), rgba(5, 5, 6, 0.66) 55%, rgba(5, 5, 6, 0.42)),
+      linear-gradient(90deg, rgba(5, 5, 6, 0.4), rgba(5, 5, 6, 0) 40%, rgba(5, 5, 6, 0.3));
+  }
+}
+
+@media (max-width: 640px) {
+  /* Phones keep the two nearest planes, the sixteen-pixel one thinned to a
+     handful of columns, dimmed behind a deeper scrim so the copy stays clear. */
+  .contact .matrix-pattern:nth-child(3) {
+    display: none;
+  }
+  /* Plane 4 already keeps only its even columns (odd ones are hidden by the
+     base rule), so thin those further by picking every other even column. */
+  .contact .matrix-pattern:nth-child(4) .matrix-column:not(:nth-child(8n + 2)) {
+    display: none;
+  }
+  .contact .matrix-container {
+    opacity: 0.5;
+  }
+  .contact .matrix-container::after {
+    background:
+      linear-gradient(180deg, rgba(5, 5, 6, 0.56), rgba(5, 5, 6, 0.7) 55%, rgba(5, 5, 6, 0.5)),
+      linear-gradient(90deg, rgba(5, 5, 6, 0.42), rgba(5, 5, 6, 0) 45%, rgba(5, 5, 6, 0.34));
+  }
+  .contact-line {
+    margin-inline: -4px;
+    padding-inline: 4px;
+  }
+}
+
+/* ---- Matrix reduced motion ---------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .contact .matrix-container {
+    display: none;
+  }
+}
+
+
+/* ==========================================================================
+   THEME v7 — About: the "sentence → portrait" scene
+   --------------------------------------------------------------------------
+   Same architecture as the reference approach page, re-expressed in the
+   Obsidian tokens:
+
+     * .about-scene is tall on purpose (it is the scroll runway); its pin is
+       sticky so the words stay in one viewport while the section scrolls.
+     * Default state = readable DOM: the sentence set large with a hanging
+       indent, the four notes stacked under it, the facts ending the slab.
+     * .about-scene.is-live (desktop, fine pointer, motion allowed) = the
+       canvas takeover: the sentence is painted on the canvas and the DOM copy
+       is folded into a screen-reader-only node (see AboutScene.tsx).
+     * prefers-reduced-motion / ≤900px = the "flat" state: no pin, no canvas,
+       the notes and sentence simply stack as a reading list.
+   ========================================================================== */
+
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* ---- The slab itself ---------------------------------------------------- */
+
+#about.about {
+  background:
+    radial-gradient(900px 620px at 100% 0%, rgba(217, 180, 106, 0.06), transparent 62%),
+    radial-gradient(760px 560px at 0% 100%, rgba(159, 180, 201, 0.055), transparent 66%),
+    var(--black-2);
+}
+
+#about.about.is-live {
+  /* the pinned scene is the section now: drop the slab padding around it */
+  background:
+    radial-gradient(1000px 700px at 50% 0%, rgba(217, 180, 106, 0.07), transparent 64%),
+    var(--obsidian);
+}
+
+/* Keep the ghost numeral and the head above the pinned canvas. */
+.about .wrap {
+  position: relative;
+  z-index: 2;
+}
+
+/* The scene has to break out of the slab's padding and clipping — a sticky pin
+   only travels inside an ancestor that does not clip, and on a full-width
+   title-and-number the text needs the whole viewport. `overflow: visible` on
+   the About slab is safe: the scene clips its own pin. */
+#about.about {
+  overflow: visible;
+  padding-inline: 0;
+}
+
+#about.about .about-scene,
+#about.about .wrap {
+  padding-inline: clamp(20px, 4.4vw, 72px);
+}
+
+/* ---- The scene ---------------------------------------------------------- */
+
+.about-scene {
+  position: relative;
+  margin-top: clamp(44px, 5.4vw, 76px);
+}
+
+.about-scene-pin {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(22px, 2.4vw, 34px);
+  width: min(1320px, 100%);
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4.4vw, 72px);
+}
+
+/* Off (no JS, phones, reduced motion): a plain reading list. The sentence is
+   always the first thing in the pin, notes follow, CTA closes. */
+.about-scene-sentence {
+  position: relative;
+  margin: 0;
+  max-width: 30ch;
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: clamp(1.9rem, 3.6vw, 3.5rem);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+  color: var(--silver-3);
+  text-wrap: pretty;
+  hanging-punctuation: first;
+  text-indent: 12%;
+  transition: color 0.25s linear;
+}
+
+.about-scene-sentence::first-line {
+  color: var(--silver);
+}
+
+.about-scene-frags {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(18px, 2vw, 28px);
+  margin-top: clamp(8px, 1vw, 18px);
+}
+
+.about-scene-frag {
+  padding: 18px 20px 20px;
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.028), rgba(255, 255, 255, 0.006));
+}
+
+.about-scene-frag .n {
+  display: block;
+  margin-bottom: 10px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.about-scene-frag h3 {
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  letter-spacing: -0.025em;
+  color: var(--silver);
+}
+
+.about-scene-frag p {
+  margin-top: 8px;
+  font-size: 0.93rem;
+  line-height: 1.6;
+  color: var(--silver-3);
+  text-wrap: pretty;
+}
+
+.about-scene-cta {
+  margin-top: 4px;
+}
+
+.about-scene-hint {
+  display: none;
+}
+
+/* ---- Live: the canvas takeover (desktop, fine pointer, motion allowed) --- */
+
+.about-scene.is-live {
+  /* the runway: one full viewport of scroll drives the scene, then it rests */
+  height: 220vh;
+  padding-inline: 0;
+  margin-top: clamp(20px, 2.4vw, 36px);
+}
+
+.about-scene.is-live .about-scene-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  display: block;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* While live, the pin's canvas is the section's own full-bleed background. */
+#about.about:has(.about-scene.is-live) {
+  padding-top: clamp(28px, 3vw, 48px);
+}
+
+.about-scene-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* While the canvas is live it paints the sentence itself, so the DOM copy is
+   folded into a screen-reader-only node — still in the document, never
+   painted twice. */
+.about-scene.is-live .about-scene-sentence {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  text-indent: 0 !important;
+  border: 0 !important;
+}
+
+/* Default (JS off / not live): the canvas must not float over the DOM. */
+.about-scene:not(.is-live) .about-scene-canvas {
+  display: none;
+}
+
+/* Notes become floating annotations on the pinned stage. */
+.about-scene.is-live .about-scene-frags {
+  position: absolute;
+  inset: 0;
+  display: block;
+  margin: 0;
+}
+
+/* JS drives `transform` (the small rise), so the centring lives on
+   `translate` — a separate property the animation leaves alone. */
+.about-scene.is-live .about-scene-frag {
+  position: absolute;
+  width: min(24vw, 330px);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  translate: -50% -50%;
+  opacity: 0;
+  visibility: hidden;
+  will-change: opacity, transform;
+}
+
+
+.about-scene.is-live .about-scene-frag .n {
+  display: block;
+  margin-bottom: 10px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.about-scene.is-live .about-scene-frag h3 {
+  font-size: clamp(1.15rem, 1.7vw, 1.5rem);
+}
+
+.about-scene.is-live .about-scene-frag p {
+  font-size: 0.92rem;
+  color: var(--silver-3);
+}
+
+.about-scene.is-live .about-scene-cta {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(70px, 9vh, 110px);
+  transform: translateX(-50%);
+  margin: 0;
+  z-index: 3;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.about-scene.is-live .about-scene-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  position: absolute;
+  left: 50%;
+  bottom: clamp(26px, 3.4vh, 40px);
+  transform: translateX(-50%);
+  z-index: 3;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--silver-4);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.about-scene.is-live .about-scene-hint::before {
+  content: "";
+  width: 1px;
+  height: 22px;
+  background: linear-gradient(180deg, var(--gold), transparent);
+  animation: about-hint 2.4s var(--ease) infinite;
+}
+
+@keyframes about-hint {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(-3px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(3px);
+  }
+}
+
+/* The facts strip that closes the scene, in both states. */
+.about-facts {
+  margin-top: clamp(36px, 4.4vw, 64px);
+}
+
+.about-scene.is-live + .wrap .about-facts {
+  margin-top: clamp(40px, 5vw, 72px);
+}
+
+/* ---- Flat / small screens: stack the notes --------------------------------- */
+
+@media (max-width: 900px) {
+  /* The first line's hanging indent cannot reflow the rest of the paragraph in
+     CSS, so on phones the sentence is set flush and just a touch smaller. */
+  .about-scene-sentence {
+    max-width: none;
+    font-size: clamp(1.4rem, 6.4vw, 2.3rem);
+    text-indent: 0;
+  }
+  .about-scene-frags {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .about-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- Reduced motion: no pin, no canvas, everything readable ---------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .about-scene,
+  .about-scene.is-live {
+    height: auto !important;
+    padding-inline: 0 !important;
+  }
+  .about-scene.is-live .about-scene-pin {
+    position: relative;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding-inline: clamp(20px, 4.4vw, 72px);
+    overflow: visible;
+  }
+  .about-scene .about-scene-canvas {
+    display: none !important;
+  }
+  .about-scene .about-scene-sentence {
+    position: relative !important;
+    width: auto !important;
+    height: auto !important;
+    clip: auto !important;
+    clip-path: none !important;
+    white-space: normal !important;
+    overflow: visible !important;
+  }
+  .about-scene.is-live .about-scene-frags {
+    position: relative;
+    inset: auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  /* inline `left/top` percentages from the component would shift the note
+     even in flow, so both axes are reset together with the transform. */
+  .about-scene.is-live .about-scene-frag {
+    position: relative;
+    inset: auto !important;
+    width: auto;
+    transform: none;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  .about-scene.is-live .about-scene-cta {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  .about-scene-hint {
+    display: none !important;
+  }
+}
