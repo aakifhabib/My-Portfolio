@@ -13,7 +13,7 @@ export default function Services() {
         </div>
 
         <div className="services-lead">
-          <h2 id="services-title" className="display" data-reveal>
+          <h2 id="services-title" className="display" data-reveal="left">
             One person,
             <br />
             <em>six useful skills.</em>

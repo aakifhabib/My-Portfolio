@@ -22,7 +22,7 @@ export default function Work() {
         </div>
 
         <div className="work-lead">
-          <h2 id="work-title" className="display" data-reveal>
+          <h2 id="work-title" className="display" data-reveal="left">
             Projects that solve a
             <br />
             <em>real problem.</em>
@@ -102,7 +102,7 @@ export default function Work() {
               </div>
             </div>
 
-            <div className="project-visual">
+            <div className="project-visual" data-reveal="scale" style={{ ["--d" as string]: "140ms" }}>
               <div className="preview">
                 <div className="preview-shell">
                   <div className="preview-bar" aria-hidden="true">

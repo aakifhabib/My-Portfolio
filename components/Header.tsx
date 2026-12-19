@@ -100,6 +100,7 @@ export default function Header() {
             )}
           </button>
         </div>
+        <span className="scroll-progress" aria-hidden="true" />
       </header>
 
       <div id="mobile-menu" className={`mobile-panel${open ? " is-open" : ""}`} aria-hidden={!open}>

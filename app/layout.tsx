@@ -8,6 +8,7 @@ import "./globals.css";
 import { profile, projects } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 import MotionProvider from "@/components/MotionProvider";
+import ScrollFX from "@/components/ScrollFX";
 
 const title = `${profile.name} — Website Designer, App Developer & AI Builder`;
 const description =
@@ -150,6 +151,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         {children}
         <MotionProvider />
+        <ScrollFX />
       </body>
     </html>
   );

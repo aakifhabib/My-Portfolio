@@ -6,15 +6,15 @@ export default function Hero() {
   return (
     <section className="hero" id="top" aria-labelledby="hero-title">
       <div className="wrap hero-grid">
-        <div className="hero-copy" data-reveal>
+        <div className="hero-copy">
           <p className="availability">
             <span className="dot" aria-hidden="true" />
             Available for new projects
           </p>
 
           <h1 id="hero-title" className="display">
-            <span className="line">I design websites,</span>
-            <span className="line">
+            <span className="line" style={{ ["--i" as string]: 0 }}>I design websites,</span>
+            <span className="line" style={{ ["--i" as string]: 1 }}>
               build apps &amp; <em>tame AI.</em>
             </span>
           </h1>
@@ -52,7 +52,7 @@ export default function Hero() {
           </div>
         </div>
 
-        <div className="hero-visual" data-reveal style={{ ["--d" as string]: "140ms" }}>
+        <div className="hero-visual">
           <div className="portrait-stage">
             <Tilt max={3.5}>
               <figure className="portrait-frame">

@@ -15,7 +15,7 @@ export default function Contact() {
         </div>
 
         <div className="contact-grid">
-          <div className="contact-copy" data-reveal>
+          <div className="contact-copy" data-reveal="left">
             <span className="eyebrow">Have an idea?</span>
             <h2 id="contact-title" className="display">
               Let&apos;s turn it into
@@ -77,7 +77,7 @@ export default function Contact() {
             </div>
           </div>
 
-          <div data-reveal style={{ ["--d" as string]: "120ms" }}>
+          <div data-reveal="right" style={{ ["--d" as string]: "120ms" }}>
             <ContactForm />
           </div>
         </div>
