@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./fonts.css";
 import "./globals.css";
-import { profile, projects } from "@/lib/content";
+import { faqs, profile, projects } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 import MotionProvider from "@/components/MotionProvider";
 import ScrollFX from "@/components/ScrollFX";
@@ -131,6 +131,18 @@ const structuredData = {
       creator: { "@id": `${SITE_URL}/#person` },
       keywords: project.stack.join(", "),
     })),
+    {
+      "@type": "FAQPage",
+      "@id": `${SITE_URL}/#faq`,
+      url: `${SITE_URL}/#faq`,
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      about: { "@id": `${SITE_URL}/#person` },
+      mainEntity: faqs.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: { "@type": "Answer", text: item.a },
+      })),
+    },
   ],
 };
 

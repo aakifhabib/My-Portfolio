@@ -6,11 +6,11 @@ Built with **Next.js 16 (App Router)**, **React 19**, **TypeScript** and hand-wr
 
 ## Highlights
 
-- **Editorial design system** — warm paper, deep ink and an ember accent; Instrument Sans + Instrument Serif + Geist Mono, with Noto Nastaliq Urdu for the Urdu lines.
-- **Five real projects** — DukaanWhats, KaamHoGaya.pk, Financify Pro, BrandGuardian AI and Asmain Collection, each with a bespoke miniature UI preview, expandable highlights, tech stack and live/source links.
-- **Sections** — Hero with portrait, marquee, Selected Work, About (bilingual), Services (6 cards), Journey & toolkit, Contact with working form, Footer.
+- **Obsidian design system** — black obsidian bed, graphite slabs, silver type and one champagne-gold accent; Instrument Sans + Instrument Serif + Geist Mono, with Noto Nastaliq Urdu for the Urdu lines. Sections sit as inset rounded slabs with ghost index numerals and pointer-tracked 3D tilt.
+- **Three live products** — DukaanWhats, KaamHoGaya.pk and Financify Pro, each with a bespoke miniature UI preview, expandable highlights, tech stack and a link to the live site.
+- **Sections** — Hero with portrait, marquee, Selected Work, About (bilingual), Services (6 cards + FAQ accordion), Journey & toolkit, Contact with working form, Footer.
 - **Contact form** — validates on the client (with inline errors and a honeypot), then POSTs to [FormSubmit](https://formsubmit.co) AJAX, which emails **aakifhabib8844@gmail.com**. If delivery fails, visitors get a one-click fallback to email or WhatsApp — never a silent failure.
-- **Details** — sticky header with scroll-spy and mobile menu, scroll-reveal motion (respects `prefers-reduced-motion`), SEO metadata, Open Graph/Twitter tags, JSON-LD (`Person`, `WebSite`, `ProfilePage`, projects), `sitemap.xml`, `robots.txt` and an SVG favicon.
+- **Details** — sticky header with scroll-spy and mobile menu, scroll-reveal motion (respects `prefers-reduced-motion`), SEO metadata, Open Graph/Twitter tags, JSON-LD (`Person`, `WebSite`, `ProfilePage`, projects, `FAQPage`), `sitemap.xml`, `robots.txt` and an SVG favicon.
 
 ## Contact form — one-time activation
 
@@ -42,7 +42,7 @@ Preview the exported site with `npx serve out`.
 
 ## Deploy
 
-- **Vercel** — import `aakifhabib/My-Portfolio`; the Next.js preset works as-is (`output: "export"` is detected). Optionally set `NEXT_PUBLIC_SITE_URL` (for example `https://muhammad-aakif-portfolio.vercel.app`) so canonical/OG/sitemap URLs match the production domain. Default: `https://muhammad-aakif-portfolio.vercel.app`.
+- **Vercel** — import `aakifhabib/My-Portfolio`; the Next.js preset works as-is (`output: "export"` is detected). Optionally set `NEXT_PUBLIC_SITE_URL` (for example `https://stackcraftstudios.vercel.app`) so canonical/OG/sitemap URLs match the production domain. Default: `https://stackcraftstudios.vercel.app`.
 - **Any static host** — upload the `out/` folder.
 
 ## Structure
@@ -56,7 +56,7 @@ app/
   icon.svg          favicon
   robots.ts, sitemap.ts
 components/
-  Header, Hero, HeroBackdrop, Marquee, Work, Previews, About, Services, Journey, Contact, ContactForm, CopyButton, Footer
+  Header, Hero, HeroBackdrop, Marquee, Work, Previews, About, Services, Faq, Journey, Contact, ContactForm, CopyButton, Footer
   HoloCard, ScrollFX, MotionProvider (client interactions), icons.tsx
 lib/
   content.ts        all copy and data

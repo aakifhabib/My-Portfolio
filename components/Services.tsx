@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { services } from "@/lib/content";
 import { ArrowUpRight } from "@/components/icons";
+import Faq from "@/components/Faq";
 
 export default function Services() {
   return (
@@ -63,6 +64,8 @@ export default function Services() {
             </article>
           ))}
         </div>
+
+        <Faq />
       </div>
     </section>
   );
