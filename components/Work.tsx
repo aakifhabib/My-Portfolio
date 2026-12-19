@@ -1,6 +1,7 @@
 import { profile, projects } from "@/lib/content";
 import { ArrowUpRight, Github, Plus } from "@/components/icons";
-import Preview from "@/components/Previews";
+import Preview, { PreviewBelow } from "@/components/Previews";
+import HoloCard from "@/components/HoloCard";
 
 const previewUrls: Record<string, string> = {
   dukaanwhats: "dukaanwhats.pk/s/premiumstore",
@@ -103,25 +104,30 @@ export default function Work() {
             </div>
 
             <div className="project-visual" data-reveal="scale" style={{ ["--d" as string]: "140ms" }}>
-              <div className="preview">
-                <div className="preview-shell">
-                  <div className="preview-bar" aria-hidden="true">
-                    <div className="preview-dots">
-                      <i />
-                      <i />
-                      <i />
+              <HoloCard className="preview-holo" tone={project.featured ? "ember" : "gold"} auto={project.featured}>
+                <div className="preview">
+                  <div className="preview-shell">
+                    <div className="preview-bar" aria-hidden="true">
+                      <div className="preview-dots">
+                        <i />
+                        <i />
+                        <i />
+                      </div>
+                      <div className="preview-url">{previewUrls[project.preview]}</div>
                     </div>
-                    <div className="preview-url">{previewUrls[project.preview]}</div>
+                    <div className="preview-screen">
+                      <div className="preview-scroll">
+                        <Preview kind={project.preview} />
+                        <PreviewBelow kind={project.preview} />
+                      </div>
+                    </div>
                   </div>
-                  <div className="preview-screen">
-                    <Preview kind={project.preview} />
+                  <div className="preview-caption" aria-hidden="true">
+                    <i />
+                    {project.category}
                   </div>
                 </div>
-                <div className="preview-caption" aria-hidden="true">
-                  <i />
-                  {project.category}
-                </div>
-              </div>
+              </HoloCard>
             </div>
           </article>
         ))}

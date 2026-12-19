@@ -9,7 +9,6 @@ import { profile, projects } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 import MotionProvider from "@/components/MotionProvider";
 import ScrollFX from "@/components/ScrollFX";
-import CursorBubble from "@/components/CursorBubble";
 
 const title = `${profile.name} — Website Designer, App Developer & AI Builder`;
 const description =
@@ -153,7 +152,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {children}
         <MotionProvider />
         <ScrollFX />
-        <CursorBubble />
       </body>
     </html>
   );

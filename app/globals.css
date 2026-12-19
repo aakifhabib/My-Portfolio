@@ -4,6 +4,25 @@
    Display: Instrument Sans · Accent: Instrument Serif italic · Labels: Geist Mono
    ========================================================================== */
 
+/* Registered custom properties so the holographic cards animate smoothly. */
+@property --ratio-x {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --ratio-y {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --correction {
+  syntax: "<percent>";
+  inherits: true;
+  initial-value: 100%;
+}
+
 :root {
   --paper: #f3efe5;
   --paper-2: #eae4d7;
@@ -30,6 +49,15 @@
   --radius-sm: 12px;
   --shadow-card: 0 1px 0 rgba(20, 19, 15, 0.04), 0 24px 48px -28px rgba(20, 19, 15, 0.35);
   --ease: cubic-bezier(0.22, 0.72, 0.2, 1);
+
+  /* Holographic + bioluminescent accents (used over the base palette) */
+  --holo-ember: #ff6a33;
+  --holo-gold: #ffb347;
+  --holo-rose: #ff4f7e;
+  --holo-mint: #4fd6b5;
+  --holo-sky: #3aa6e0;
+  --holo-violet: #9d7bff;
+  --holo-cream: #fff1dc;
 }
 
 *,
@@ -251,6 +279,211 @@ h2.display {
 
 .on-dark .display em {
   color: var(--ember-bright);
+}
+
+/* ---------- Holographic card shell ---------- */
+
+.holo {
+  --ratio-x: 0;
+  --ratio-y: 0;
+  --correction: 100%;
+  --tilt: 7deg;
+  --holo-a: var(--holo-ember);
+  --holo-b: var(--holo-gold);
+  --holo-c: var(--holo-rose);
+  position: relative;
+  perspective: 1100px;
+  min-width: 0;
+}
+
+.holo--gold {
+  --holo-a: var(--holo-gold);
+  --holo-b: var(--holo-cream);
+  --holo-c: var(--holo-ember);
+}
+
+.holo-tilt {
+  position: relative;
+  height: 100%;
+  border-radius: inherit;
+  transform-style: preserve-3d;
+  transform: rotateY(calc(var(--tilt) * var(--ratio-x))) rotateX(calc(var(--tilt) * -1 * var(--ratio-y)));
+  transition: transform 0.5s var(--ease);
+  will-change: transform;
+}
+
+.holo-surface {
+  position: relative;
+  height: 100%;
+  border-radius: inherit;
+  isolation: isolate;
+}
+
+/* Radius of the shell follows the card it wraps. */
+.preview-holo {
+  border-radius: 20px;
+}
+
+.portrait-holo {
+  border-radius: 26px;
+}
+
+.holo > .holo-tilt > .holo-surface > :first-child {
+  position: relative;
+  z-index: 2;
+}
+
+.holo-bg,
+.holo-lines,
+.holo-circles,
+.holo-edge {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Iridescent sweep, keyed off the pointer and blending like foil. */
+.holo-bg {
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  opacity: 0;
+  mix-blend-mode: soft-light;
+  background:
+    radial-gradient(
+      60% 55% at calc(88% - var(--ratio-x) * 34%) calc(4% - var(--ratio-y) * 30%),
+      rgba(255, 255, 255, 0.85) 0%,
+      color-mix(in oklab, var(--holo-b) 75%, transparent) 14%,
+      color-mix(in oklab, var(--holo-c) 55%, transparent) 36%,
+      transparent 62%
+    ),
+    linear-gradient(
+      112deg,
+      color-mix(in oklab, var(--holo-a) 62%, transparent) calc(14% - var(--ratio-x) * 22% - var(--correction) * 0.4),
+      color-mix(in oklab, var(--holo-b) 58%, transparent) calc(30% - var(--ratio-x) * 22% - var(--correction) * 0.4),
+      color-mix(in oklab, var(--holo-a) 50%, transparent) calc(46% - var(--ratio-x) * 22% - var(--correction) * 0.4),
+      color-mix(in oklab, var(--holo-c) 48%, transparent) calc(64% - var(--ratio-x) * 22% - var(--correction) * 0.4),
+      transparent calc(86% - var(--ratio-x) * 22% - var(--correction) * 0.4)
+    );
+  transition: opacity 0.45s var(--ease);
+}
+
+/* Fine scanlines, masked so they fade toward the edges. */
+.holo-lines {
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  opacity: 0;
+  mix-blend-mode: soft-light;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.32) 0px,
+      rgba(255, 255, 255, 0.32) 1px,
+      transparent 1px,
+      transparent 5px
+    ),
+    linear-gradient(
+      108deg,
+      color-mix(in oklab, var(--holo-a) 65%, transparent) calc(12% - var(--ratio-x) * 14% - var(--correction) * 0.3),
+      color-mix(in oklab, var(--holo-b) 70%, transparent) calc(24% - var(--ratio-x) * 14% - var(--correction) * 0.3),
+      color-mix(in oklab, var(--holo-c) 60%, transparent) calc(38% - var(--ratio-x) * 14% - var(--correction) * 0.3),
+      transparent calc(58% - var(--ratio-x) * 14% - var(--correction) * 0.3)
+    );
+  -webkit-mask-image: radial-gradient(120% 100% at 50% 100%, #000 0%, rgba(0, 0, 0, 0.65) 34%, transparent 74%);
+  mask-image: radial-gradient(120% 100% at 50% 100%, #000 0%, rgba(0, 0, 0, 0.65) 34%, transparent 74%);
+  transition: opacity 0.45s var(--ease);
+}
+
+/* Dot lattice glow that creeps in from the corners. */
+.holo-circles {
+  inset: 0;
+  z-index: 5;
+  border-radius: inherit;
+  opacity: 0;
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--holo-b) 75%, transparent) 0 1.4px, transparent 1.9px);
+  background-size: 13px 13px;
+  background-position: calc(var(--ratio-x) * 7px) calc(var(--ratio-y) * 7px);
+  -webkit-mask-image: linear-gradient(135deg, transparent 30%, #000 96%);
+  mask-image: linear-gradient(135deg, transparent 30%, #000 96%);
+  transition: opacity 0.45s var(--ease);
+}
+
+/* Thin light line at the top edge, like the rim of a lens. */
+.holo-edge {
+  inset: 0;
+  z-index: 6;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 0 0 1px color-mix(in oklab, var(--holo-b) 32%, transparent);
+  opacity: 0;
+  transition: opacity 0.45s var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .holo:is(:hover, :focus-within) .holo-bg {
+    opacity: 0.72;
+    --correction: 0%;
+  }
+
+  .holo:is(:hover, :focus-within) .holo-lines,
+  .holo:is(:hover, :focus-within) .holo-circles {
+    opacity: 0.5;
+  }
+
+  .holo:is(:hover, :focus-within) .holo-edge {
+    opacity: 1;
+  }
+
+  .holo:is(:hover, :focus-within) .holo-tilt {
+    transition-duration: 0.16s;
+  }
+
+  /* Self-running variant for the featured project. */
+  .holo--auto .holo-bg,
+  .holo--auto .holo-lines,
+  .holo--auto .holo-circles,
+  .holo--auto .holo-edge {
+    opacity: 0.6;
+  }
+
+  .holo--auto .holo-tilt {
+    animation: holo-sway 10s ease-in-out infinite;
+  }
+
+  /* The pointer takes over from the idle sway while you're on the card. */
+  .holo--auto:is(:hover, :focus-within) .holo-tilt {
+    animation: none;
+  }
+
+  .holo--auto:is(:hover, :focus-within) .holo-bg {
+    opacity: 0.72;
+  }
+
+  .holo--auto:is(:hover, :focus-within) .holo-lines,
+  .holo--auto:is(:hover, :focus-within) .holo-circles {
+    opacity: 0.5;
+  }
+}
+
+@keyframes holo-sway {
+  0%,
+  100% {
+    --ratio-x: 0.85;
+    --ratio-y: -0.55;
+  }
+  25% {
+    --ratio-x: -0.75;
+    --ratio-y: -0.25;
+  }
+  50% {
+    --ratio-x: -0.55;
+    --ratio-y: 0.65;
+  }
+  75% {
+    --ratio-x: 0.7;
+    --ratio-y: 0.4;
+  }
 }
 
 /* ---------- Buttons ---------- */
@@ -756,6 +989,7 @@ h2.display {
 
 .hero-visual:hover .portrait-stage::before {
   transform: rotate(3.4deg) scale(1.015);
+  background: linear-gradient(135deg, #ffb347 0%, var(--ember) 46%, #ff4f7e 100%);
 }
 
 .portrait-frame {
@@ -1160,8 +1394,8 @@ h2.display {
   border-radius: inherit;
   background: radial-gradient(
     340px circle at var(--mx, 50%) var(--my, 0%),
-    rgba(255, 140, 90, 0.2),
-    rgba(255, 140, 90, 0) 62%
+    color-mix(in oklab, var(--glow) 24%, transparent),
+    color-mix(in oklab, var(--glow) 0%, transparent) 62%
   );
   opacity: 0;
   transition: opacity 0.45s var(--ease);
@@ -1170,11 +1404,6 @@ h2.display {
 
 .service-card:hover::before {
   opacity: 1;
-}
-
-.service-card > * {
-  position: relative;
-  z-index: 1;
 }
 
 /* Nav active pill slides in. */
@@ -1629,6 +1858,166 @@ h2.display {
   aspect-ratio: 16 / 11;
   overflow: hidden;
   font-family: var(--sans);
+}
+
+/* Each mini UI now has a "below the fold" continuation, and hovering the
+   project slowly scrolls the screen down it — like a live page preview. */
+.preview-scroll {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 200%;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.5s var(--ease);
+}
+
+.preview-screen > .preview-scroll > .preview-chrome {
+  position: relative;
+  inset: auto;
+  flex: 0 0 50%;
+  min-height: 0;
+}
+
+.preview-below {
+  flex: 0 0 50%;
+  min-height: 0;
+  padding: 12px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+}
+
+.preview-below::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 0;
+  height: 1px;
+  background: rgba(20, 19, 15, 0.1);
+}
+
+.preview-below-title {
+  font-family: var(--mono);
+  font-size: 7.4px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.62;
+}
+
+.preview-below-rows {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 5px;
+  flex: 1;
+  min-height: 0;
+}
+
+.preview-below-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.55);
+  border-radius: 7px;
+  padding: 5px 8px;
+  font-size: 8.4px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: none;
+}
+
+.preview-below-row i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.55;
+  flex: none;
+}
+
+.preview-below-row b {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 7.6px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.preview-below-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 8.2px;
+  font-weight: 600;
+  opacity: 0.75;
+  white-space: nowrap;
+}
+
+.preview-below[data-tone="dukaanwhats"] {
+  color: #24583a;
+  background: #eef7ea;
+}
+
+.preview-below[data-tone="kaamhogaya"] {
+  color: #2a5a3c;
+  background: #f1f8f1;
+}
+
+.preview-below[data-tone="financify"] {
+  color: #d6ece6;
+  background: #0c1e23;
+}
+
+.preview-below[data-tone="financify"] .preview-below-row {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.preview-below[data-tone="financify"]::before,
+.preview-below[data-tone="brandguardian"]::before,
+.preview-below[data-tone="asmain"]::before {
+  background: rgba(243, 239, 229, 0.14);
+}
+
+.preview-below[data-tone="brandguardian"] {
+  color: #ecd9a4;
+  background: #0b0a07;
+}
+
+.preview-below[data-tone="brandguardian"] .preview-below-row {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.preview-below[data-tone="asmain"] {
+  color: #ecd9a4;
+  background: #120c0a;
+}
+
+.preview-below[data-tone="asmain"] .preview-below-row {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* Hover / keyboard focus inside the project plays the slow scroll. */
+.project:is(:hover, :focus-within) .preview-scroll {
+  animation: preview-scroll 7s cubic-bezier(0.4, 0, 0.2, 1) 0.25s both;
+}
+
+@keyframes preview-scroll {
+  0%,
+  12% {
+    transform: translateY(0);
+  }
+  82%,
+  100% {
+    transform: translateY(-50%);
+  }
 }
 
 .preview-chrome {
@@ -2425,7 +2814,10 @@ h2.display {
 /* ---------- Services ---------- */
 
 .services {
-  background: var(--ink);
+  background:
+    radial-gradient(760px 560px at 88% -12%, rgba(79, 214, 181, 0.16), transparent 66%),
+    radial-gradient(680px 560px at 0% 108%, rgba(157, 123, 255, 0.14), transparent 70%),
+    var(--ink);
   color: var(--cream);
   overflow: hidden;
   position: relative;
@@ -2439,7 +2831,7 @@ h2.display {
   right: -220px;
   top: -220px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(231, 82, 29, 0.28) 0%, rgba(231, 82, 29, 0) 68%);
+  background: radial-gradient(circle, rgba(96, 214, 176, 0.2) 0%, rgba(96, 214, 176, 0) 68%);
   pointer-events: none;
 }
 
@@ -2466,6 +2858,7 @@ h2.display {
 }
 
 .service-card {
+  --glow: var(--holo-ember);
   position: relative;
   border: 1px solid rgba(243, 239, 229, 0.14);
   border-radius: var(--radius);
@@ -2474,31 +2867,96 @@ h2.display {
   display: flex;
   flex-direction: column;
   min-height: 318px;
-  transition: transform 0.5s var(--ease), border-color 0.4s var(--ease), background 0.5s var(--ease);
+  transition: transform 0.5s var(--ease), border-color 0.4s var(--ease), background 0.5s var(--ease),
+    box-shadow 0.5s var(--ease);
   overflow: hidden;
 }
 
+.service-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Bioluminescent aura: a soft breathing glow in the card's own colour. */
 .service-card::after {
   content: "";
   position: absolute;
   inset: auto -40% -60% auto;
-  width: 240px;
-  height: 240px;
+  width: 260px;
+  height: 260px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(231, 82, 29, 0.34), rgba(231, 82, 29, 0) 70%);
-  opacity: 0;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--glow) 46%, transparent),
+    color-mix(in oklab, var(--glow) 14%, transparent) 44%,
+    transparent 70%
+  );
+  opacity: 0.6;
   transition: opacity 0.5s var(--ease);
+  animation: bio-breathe 7.5s ease-in-out infinite;
+  animation-delay: var(--gd, 0s);
   pointer-events: none;
+  z-index: 0;
 }
 
 .service-card:hover {
   transform: translateY(-6px);
-  border-color: rgba(243, 239, 229, 0.34);
+  border-color: color-mix(in oklab, var(--glow) 46%, rgba(243, 239, 229, 0.24));
   background: linear-gradient(165deg, rgba(243, 239, 229, 0.09), rgba(243, 239, 229, 0.02));
+  box-shadow: 0 26px 60px -32px color-mix(in oklab, var(--glow) 68%, transparent);
 }
 
 .service-card:hover::after {
   opacity: 1;
+}
+
+@keyframes bio-breathe {
+  0%,
+  100% {
+    scale: 0.9;
+    translate: 0 0;
+  }
+  50% {
+    scale: 1.12;
+    translate: -8px -10px;
+  }
+}
+
+/* A glowing "spore" next to each card number. */
+.service-id {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.service-spore {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+  background: radial-gradient(circle at 35% 35%, #fff 0%, var(--glow) 48%, color-mix(in oklab, var(--glow) 55%, transparent) 72%, transparent 100%);
+  box-shadow: 0 0 9px 2px color-mix(in oklab, var(--glow) 70%, transparent),
+    0 0 24px 7px color-mix(in oklab, var(--glow) 28%, transparent);
+  animation: spore-breathe 5.4s ease-in-out infinite;
+  animation-delay: var(--sd, 0s);
+  pointer-events: none;
+}
+
+.service-card:hover .service-spore {
+  animation-duration: 2.4s;
+}
+
+@keyframes spore-breathe {
+  0%,
+  100% {
+    opacity: 0.5;
+    scale: 0.8;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.1;
+  }
 }
 
 .service-top {
@@ -2528,9 +2986,9 @@ h2.display {
 }
 
 .service-card:hover .service-arrow {
-  background: var(--ember-deep);
-  border-color: var(--ember-deep);
-  color: #fff8f2;
+  background: var(--glow);
+  border-color: var(--glow);
+  color: #14130f;
   transform: rotate(45deg);
 }
 
@@ -3355,7 +3813,8 @@ h2.display {
     border-radius: 24px;
   }
 
-  .portrait-frame {
+  .portrait-frame,
+  .portrait-holo {
     border-radius: 20px;
   }
 
@@ -3446,137 +3905,6 @@ h2.display {
   }
 }
 
-/* ---------- Liquid-glass cursor lens (desktop pointers only) ---------- */
-
-/*
- * A glass sphere that trails the mouse and refracts the page beneath it.
- * The refraction is an SVG displacement map (generated in CursorBubble.tsx)
- * fed to backdrop-filter; browsers without SVG backdrop support get a plain
- * frosted lens instead.
- */
-
-.cursor-bubble {
-  display: none;
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 70;
-  width: 168px;
-  height: 168px;
-  margin: -84px 0 0 -84px;
-  border-radius: 50%;
-  overflow: hidden;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate3d(-200px, -200px, 0);
-  scale: 0.45;
-  transition: opacity 0.35s var(--ease), scale 0.45s var(--ease);
-  will-change: transform, scale;
-  /* Rim light, top highlight and a soft contact shadow */
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.75),
-    inset 0 10px 20px -6px rgba(255, 255, 255, 0.75),
-    inset 0 -16px 26px -8px rgba(231, 82, 29, 0.18),
-    inset 0 0 34px rgba(20, 19, 15, 0.05),
-    0 18px 44px -14px rgba(20, 19, 15, 0.34);
-
-  /* Fallback: a plain frosted glass lens */
-  -webkit-backdrop-filter: blur(7px) saturate(1.5) brightness(1.04);
-  backdrop-filter: blur(7px) saturate(1.5) brightness(1.04);
-}
-
-/* Chromium can bend the backdrop through an SVG displacement map. */
-@supports (backdrop-filter: url(#x)) or (-webkit-backdrop-filter: url(#x)) {
-  .cursor-bubble {
-    -webkit-backdrop-filter: url(#lens-refract) saturate(1.4) brightness(1.04);
-    backdrop-filter: url(#lens-refract) saturate(1.4) brightness(1.04);
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .cursor-bubble {
-    display: block;
-  }
-}
-
-.cursor-bubble.is-visible {
-  opacity: 1;
-  scale: 1;
-}
-
-/* Glass flattens a touch over links and buttons */
-.cursor-bubble.is-hover {
-  scale: 1.16;
-}
-
-.cursor-bubble.is-hover::after {
-  opacity: 1;
-}
-
-/* Specular sheen on the upper-left curve */
-.cursor-bubble::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.18) 17%, rgba(255, 255, 255, 0) 36%),
-    radial-gradient(circle at 72% 82%, rgba(231, 82, 29, 0.24) 0%, rgba(231, 82, 29, 0) 42%);
-}
-
-/* Thin inner ring that brightens on hover */
-.cursor-bubble::after {
-  content: "";
-  position: absolute;
-  inset: 5px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.35s var(--ease);
-}
-
-/* A ripple spreads out from the lens when you click */
-.cursor-bubble-ring {
-  display: none;
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 71;
-  width: 168px;
-  height: 168px;
-  margin: -84px 0 0 -84px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 0 0 0 1px rgba(231, 82, 29, 0.22), 0 0 22px rgba(231, 82, 29, 0.26);
-  opacity: 0;
-  pointer-events: none;
-  transform: translate3d(-200px, -200px, 0);
-  will-change: transform;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .cursor-bubble-ring {
-    display: block;
-  }
-}
-
-.cursor-bubble-ring.is-pressed {
-  animation: bubble-pop 0.55s var(--ease);
-}
-
-@keyframes bubble-pop {
-  from {
-    transform: scale(0.92);
-    opacity: 0.85;
-  }
-  to {
-    transform: scale(1.7);
-    opacity: 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -3619,8 +3947,39 @@ h2.display {
     transform: none;
   }
 
-  .cursor-bubble,
-  .cursor-bubble-ring {
-    display: none !important;
+  .holo-tilt {
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .holo-bg,
+  .holo-lines,
+  .holo-circles,
+  .holo-edge {
+    opacity: 0 !important;
+    animation: none !important;
+  }
+
+  .project .preview-scroll {
+    height: 100%;
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .preview-below {
+    display: none;
+  }
+
+  .preview-screen > .preview-scroll > .preview-chrome {
+    flex: 1 1 100%;
+  }
+
+  .service-spore,
+  .service-card::after {
+    animation: none !important;
+  }
+
+  .service-card::after {
+    opacity: 0.45;
   }
 }
