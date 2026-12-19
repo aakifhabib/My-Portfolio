@@ -1,5 +1,5 @@
 import { profile } from "@/lib/content";
-import { ArrowUpRight, Github, Mail, MapPin, Phone, WhatsApp } from "@/components/icons";
+import { ArrowUpRight, Mail, MapPin, Phone, WhatsApp } from "@/components/icons";
 import ContactForm from "@/components/ContactForm";
 import CopyButton from "@/components/CopyButton";
 
@@ -7,7 +7,7 @@ export default function Contact() {
   return (
     <section id="contact" className="section contact on-dark" aria-labelledby="contact-title">
       <div className="wrap">
-        <div className="section-head" data-reveal>
+        <div className="section-head" data-reveal data-num="05">
           <span className="idx">
             <i>05</i> Contact
           </span>
@@ -66,9 +66,9 @@ export default function Contact() {
                 <WhatsApp size={15} />
                 WhatsApp me
               </a>
-              <a href={profile.github} target="_blank" rel="noopener noreferrer" className="btn btn--ghost">
-                <Github size={15} />
-                GitHub
+              <a href={`mailto:${profile.email}`} className="btn btn--ghost">
+                <Mail size={15} />
+                Email me
               </a>
               <a href="#work" className="btn btn--ghost">
                 Revisit work

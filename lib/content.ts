@@ -92,7 +92,7 @@ export const services: Service[] = [
       "Distinctive marketing sites, landing pages and portfolios — designed from a blank canvas, built on Next.js and tuned until they load fast and read beautifully on every screen.",
     tags: ["UI / UX design", "Next.js & React", "Responsive", "SEO-ready", "Performance"],
     outcome: "Fast, custom sites that turn visitors into enquiries.",
-    glow: "#ff6a33",
+    glow: "#e9c27c",
   },
   {
     index: "02",
@@ -101,7 +101,7 @@ export const services: Service[] = [
       "Full web applications and installable PWAs with real accounts, dashboards, payments and data — the kind of product your customers open every day, not just once.",
     tags: ["Next.js App Router", "Supabase", "Firebase", "PWA", "REST APIs"],
     outcome: "Tools people actually use, not demos that gather dust.",
-    glow: "#4fd6b5",
+    glow: "#9fb7c4",
   },
   {
     index: "03",
@@ -110,7 +110,7 @@ export const services: Service[] = [
       "Custom assistants, LLM integrations and automated workflows that take the repetitive work off your plate — from a storefront help bot to a reputation monitor that never blinks.",
     tags: ["AI agents", "Gemini & OpenAI", "Chatbots", "Prompt design", "Workflow automation"],
     outcome: "Hours back every week, with answers that stay on-script.",
-    glow: "#9d7bff",
+    glow: "#b9a8e0",
   },
   {
     index: "04",
@@ -119,7 +119,7 @@ export const services: Service[] = [
       "Expert spreadsheet work: clean data, advanced formulas, pivot tables and live dashboards that update themselves and show you the truth at a glance.",
     tags: ["Microsoft Excel", "Google Sheets", "Advanced formulas", "Pivot tables", "Dashboards", "Data cleanup"],
     outcome: "Numbers you can trust — without manual copy-paste.",
-    glow: "#ffb347",
+    glow: "#e2b46b",
   },
   {
     index: "05",
@@ -128,7 +128,7 @@ export const services: Service[] = [
       "Search, content and social campaigns that put your product in front of the right people — measured honestly and refined constantly.",
     tags: ["SEO", "Social media", "Content", "Campaigns", "Analytics"],
     outcome: "More qualified traffic, tracked to what actually converts.",
-    glow: "#ff4f7e",
+    glow: "#d9a0a6",
   },
   {
     index: "06",
@@ -137,7 +137,7 @@ export const services: Service[] = [
       "Years on support desks taught me where journeys break. I turn tickets and feedback into patterns, fixes and smoother processes.",
     tags: ["CX workflows", "Ticket analysis", "CRM", "Documentation"],
     outcome: "Fewer tickets, calmer customers, a team that knows why.",
-    glow: "#3aa6e0",
+    glow: "#8aa9c9",
   },
 ];
 
@@ -158,7 +158,7 @@ export type Project = {
   highlights: string[];
   stack: string[];
   preview: PreviewKind;
-  links: { live?: string; source?: string };
+  links: { live?: string };
   featured: boolean;
 };
 
@@ -182,10 +182,7 @@ export const projects: Project[] = [
       "JazzCash plan payments validated server-side and reviewed manually before activation.",
     ],
     stack: ["Next.js 15", "React", "TypeScript", "Tailwind CSS", "Supabase", "Vercel"],
-    links: {
-      live: "https://dukaan-whats.vercel.app",
-      source: "https://github.com/aakifhabib/DukaanWhats",
-    },
+    links: { live: "https://dukaan-whats.vercel.app" },
   },
   {
     slug: "kaamhogaya",
@@ -206,10 +203,7 @@ export const projects: Project[] = [
       "Supabase-protected admin dashboard, dynamic OpenGraph images and full SEO with HowTo and FAQ schema.",
     ],
     stack: ["Next.js 16", "TypeScript", "Tailwind CSS", "Supabase", "jsPDF", "PWA"],
-    links: {
-      live: "https://kaamhogaya-pk.vercel.app",
-      source: "https://github.com/aakifhabib/KaamHogya",
-    },
+    links: { live: "https://kaamhogaya-pk.vercel.app" },
   },
   {
     slug: "financify-pro",
@@ -230,7 +224,7 @@ export const projects: Project[] = [
       "A built-in advice assistant for quick answers on saving, budgeting and debt.",
     ],
     stack: ["HTML", "CSS", "JavaScript", "Firebase Auth", "Chart.js"],
-    links: { source: "https://github.com/aakifhabib/nexusdeals.github.io" },
+    links: { live: "https://financify-pro.web.app" },
   },
 ];
 

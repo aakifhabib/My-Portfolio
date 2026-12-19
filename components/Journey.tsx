@@ -4,7 +4,7 @@ export default function Journey() {
   return (
     <section id="journey" className="section" aria-labelledby="journey-title">
       <div className="wrap">
-        <div className="section-head" data-reveal>
+        <div className="section-head" data-reveal data-num="04">
           <span className="idx">
             <i>04</i> Journey &amp; toolkit
           </span>
@@ -26,7 +26,7 @@ export default function Journey() {
 
             <div className="stats">
               {stats.map((stat) => (
-                <div className="stat" key={stat.label}>
+                <div className="stat" key={stat.label} data-tilt>
                   <b>
                     {stat.value.includes("+") ? (
                       <>
@@ -52,6 +52,7 @@ export default function Journey() {
               <li
                 className="timeline-item"
                 key={step.index}
+                data-tilt
                 data-reveal="right" style={{ ["--d" as string]: `${i * 70}ms` }}>
                 <span className="n">{step.index}</span>
                 <div>
@@ -70,7 +71,7 @@ export default function Journey() {
           </div>
           <div className="toolkit-grid">
             {stack.map((group) => (
-              <div className="toolkit-col" key={group.index}>
+              <div className="toolkit-col" key={group.index} data-tilt>
                 <span className="n">{group.index}</span>
                 <h4>{group.title}</h4>
                 <ul>

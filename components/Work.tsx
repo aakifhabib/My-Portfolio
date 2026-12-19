@@ -1,5 +1,5 @@
-import { profile, projects } from "@/lib/content";
-import { ArrowUpRight, Github, Plus } from "@/components/icons";
+import { projects } from "@/lib/content";
+import { ArrowUpRight, Mail, Plus } from "@/components/icons";
 import Preview, { PreviewBelow } from "@/components/Previews";
 import HoloCard from "@/components/HoloCard";
 
@@ -13,7 +13,7 @@ export default function Work() {
   return (
     <section id="work" className="section" aria-labelledby="work-title">
       <div className="wrap">
-        <div className="section-head" data-reveal>
+        <div className="section-head" data-reveal data-num="01">
           <span className="idx">
             <i>01</i> Selected work
           </span>
@@ -28,12 +28,12 @@ export default function Work() {
           </h2>
           <p data-reveal style={{ ["--d" as string]: "100ms" }}>
             A few things I&apos;ve designed, built and shipped — from storefronts for Pakistani sellers to a
-            citizen&apos;s guide to government paperwork. Each one is live or open-source.
+            citizen&apos;s guide to government paperwork. Each one is live in production.
           </p>
         </div>
 
         {projects.map((project, i) => (
-          <article className="project" key={project.slug} data-reveal style={{ ["--d" as string]: `${Math.min(i, 2) * 70}ms` }}>
+          <article className="project" key={project.slug} data-reveal data-num={project.index} style={{ ["--d" as string]: `${Math.min(i, 2) * 70}ms` }}>
             <div className="project-body">
               <div className="project-meta">
                 <span className="num">{project.index}</span>
@@ -86,18 +86,6 @@ export default function Work() {
                     <ArrowUpRight size={15} />
                   </a>
                 ) : null}
-                {project.links.source ? (
-                  <a
-                    href={project.links.source}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn--ghost"
-                    aria-label={`${project.title} — source code on GitHub (opens in a new tab)`}
-                  >
-                    <Github size={15} />
-                    Source
-                  </a>
-                ) : null}
               </div>
             </div>
 
@@ -131,10 +119,10 @@ export default function Work() {
         ))}
 
         <div className="more-work" data-reveal>
-          <p>More experiments live on GitHub — components, AI tools, spreadsheets and more.</p>
-          <a href={profile.github} target="_blank" rel="noopener noreferrer" className="link-arrow">
-            <Github size={15} />
-            Browse github.com/aakifhabib
+          <p>Every product here is live in production — built, shipped and maintained end-to-end.</p>
+          <a href="#contact" className="link-arrow">
+            <Mail size={15} />
+            Ask about a build like this
             <ArrowUpRight size={14} />
           </a>
         </div>

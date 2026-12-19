@@ -21,6 +21,35 @@ export default function ScrollFX() {
     let lastY = window.scrollY;
     let ticking = false;
 
+    // Section slabs: toggle .is-inview when they enter (drives the ghost index
+    // watermark) and feed --reveal-z for a parallax drift as you scroll past.
+    const slabs = Array.from(document.querySelectorAll<HTMLElement>("main > .section, .section"));
+    let slabObserver: IntersectionObserver | null = null;
+    if ("IntersectionObserver" in window && slabs.length) {
+      slabObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            entry.target.classList.toggle("is-inview", entry.isIntersecting);
+          });
+        },
+        { rootMargin: "0px 0px -10% 0px", threshold: 0.04 },
+      );
+      slabs.forEach((slab) => slabObserver?.observe(slab));
+    }
+
+    const updateSlabs = () => {
+      if (reduceMotion) return;
+      const vh = window.innerHeight || 1;
+      slabs.forEach((slab) => {
+        const rect = slab.getBoundingClientRect();
+        if (rect.bottom < -vh || rect.top > vh * 2) return;
+        const center = rect.top + rect.height / 2;
+        const z = Math.max(-1, Math.min(1, (center - vh / 2) / (vh * 0.9)));
+        slab.style.setProperty("--reveal-z", z.toFixed(3));
+      });
+    };
+
+
     const update = () => {
       ticking = false;
       const y = window.scrollY;
@@ -54,6 +83,7 @@ export default function ScrollFX() {
         }
       }
 
+      updateSlabs();
       lastY = y;
     };
 
@@ -172,6 +202,7 @@ export default function ScrollFX() {
         el.removeEventListener("pointercancel", onTiltLeave);
       });
       counterObserver?.disconnect();
+      slabObserver?.disconnect();
     };
   }, []);
 
