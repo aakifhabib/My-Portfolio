@@ -1,32 +1,3 @@
-import Header from "@/components/Header";
-import Hero from "@/components/Hero";
-import Marquee from "@/components/Marquee";
-import Work from "@/components/Work";
-import About from "@/components/About";
-import Services from "@/components/Services";
-import Journey from "@/components/Journey";
-import Contact from "@/components/Contact";
-import Footer from "@/components/Footer";
-import FlowRail from "@/components/FlowRail";
-
-export default function HomePage() {
-  return (
-    <>
-      <a href="#main" className="skip-link">
-        Skip to content
-      </a>
-      <Header />
-      <main id="main">
-        <Hero />
-        <Marquee />
-        <Work />
-        <About />
-        <Services />
-        <Journey />
-        <Contact />
-        <FlowRail />
-      </main>
-      <Footer />
-    </>
-  );
+export default function Home() {
+  return <iframe src="/kyne.html" title="KYNE AERO.VISION product launch" style={{ position: "fixed", inset: 0, width: "100%", height: "100%", border: 0, zIndex: 9999, background: "#000" }} />;
 }
