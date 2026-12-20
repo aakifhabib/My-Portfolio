@@ -154,6 +154,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
+        {/* With JavaScript off the `<html class="js">` flag would leave every
+            [data-reveal] block (and the staggered toolkit items) at opacity 0:
+            the reveal layer never runs. Unhide them so the content is readable
+            without JS. The canvas scenes are already inert without JS. */}
+        <noscript>
+          <style>{`.js [data-reveal]{opacity:1!important;translate:none!important;scale:none!important;rotate:none!important}.js .toolkit-col[data-reveal] li{opacity:1!important;translate:none!important}`}</style>
+        </noscript>
       </head>
       <body>
         {children}
