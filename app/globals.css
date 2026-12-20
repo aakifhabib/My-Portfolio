@@ -6954,3 +6954,180 @@ body::after {
     display: none !important;
   }
 }
+
+
+/* ==========================================================================
+   THEME v8 — Contact: "movie programmer scene" digital rain (full-bleed)
+   --------------------------------------------------------------------------
+   THEME v6 above drives the supplied .matrix-pattern / .matrix-column markup
+   with pure CSS. That stays as the no-JS / no-canvas fallback. When the canvas
+   engine (lib/matrix-rain.ts, mounted by components/MatrixRain.tsx) gets a 2D
+   context it adds `.is-live` to .matrix-container and the visible work moves
+   onto <canvas class="matrix-canvas">.
+
+   The target is the ON-SCREEN HACKER TERMINAL from the films, not a subtle
+   brand texture: classic phosphor-green glyph streams (kana + digits + latin)
+   with white-hot heads, running edge to edge across the WHOLE slab — behind
+   the copy and behind the glass form — so the section reads as a screen full
+   of falling code. Layering, bottom to top:
+
+     1. .matrix-canvas   the engine (full-bleed, inset 0)
+     2. ::after          a very light scrim only: just enough to hold the copy
+                         and form legible without hiding the rain
+     3. ::before         CRT pass: scanlines + a soft green edge glow + vignette
+     4. .wrap            the real content (z-index 1 in the section contract)
+
+   The container breaks out of the slab's rounded padding: it is inset to the
+   section's own border box so the rain reaches the very edges (the slab clips
+   it with overflow:hidden + border-radius). The form keeps its own dark glass,
+   and the section background turns near-black green so the green reads true.
+   ========================================================================== */
+
+.contact.section:has(.matrix-container.is-live) {
+  /* the slab becomes the "screen": near-black with a faint green cast */
+  background:
+    radial-gradient(1200px 760px at 50% -10%, rgba(22, 110, 60, 0.22), transparent 64%),
+    radial-gradient(900px 700px at 50% 112%, rgba(16, 90, 50, 0.2), transparent 66%),
+    #020403;
+  border-color: rgba(60, 220, 120, 0.16);
+}
+
+.contact .matrix-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* The canvas does the work: hide the CSS sheets while it is live (they stay
+   in the DOM as the fallback). */
+.contact .matrix-container.is-live .matrix-pattern {
+  display: none;
+}
+
+.contact .matrix-container.is-live {
+  /* full-bleed: cancel any inset so the rain touches the slab edges. The slab
+     itself clips (overflow:hidden, border-radius) so the corners stay rounded. */
+  inset: 0;
+  opacity: 1;
+  -webkit-mask-image: none;
+  mask-image: none;
+  transition: opacity 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.contact .matrix-container.is-live.calm {
+  opacity: 0.4;
+}
+
+/* CRT pass — scanlines, a faint green halo at the rim, and a vignette that
+   keeps the centre of the screen bright. Kept subtle: this is the "screen",
+   not a filter over the copy. */
+.contact .matrix-container.is-live::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.26) 0 1px, rgba(0, 0, 0, 0) 1px 3px),
+    radial-gradient(120% 90% at 50% 44%, rgba(0, 0, 0, 0) 56%, rgba(0, 0, 0, 0.42) 100%),
+    radial-gradient(140% 120% at 50% 50%, rgba(60, 240, 130, 0.05), transparent 60%);
+  opacity: 0.85;
+}
+
+/* Minimal scrim: ONLY enough to keep the copy column and form readable. The
+   rest of the slab keeps the full brightness of the rain. */
+.contact .matrix-container.is-live::after {
+  z-index: 3;
+  background:
+    radial-gradient(700px 520px at 22% 54%, rgba(2, 4, 3, 0.62), rgba(2, 4, 3, 0.2) 60%, rgba(2, 4, 3, 0) 100%),
+    radial-gradient(560px 460px at 80% 48%, rgba(2, 4, 3, 0.34), rgba(2, 4, 3, 0) 72%),
+    linear-gradient(180deg, rgba(2, 4, 3, 0.4) 0%, rgba(2, 4, 3, 0) 12%, rgba(2, 4, 3, 0) 88%, rgba(2, 4, 3, 0.44) 100%);
+}
+
+/* Green cast on the section's own decorations so nothing gold fights the rain. */
+.contact:has(.matrix-container.is-live) .section-head .idx i {
+  color: #8af2a8;
+}
+
+.contact:has(.matrix-container.is-live) .eyebrow {
+  color: #9df3b6;
+}
+
+.contact:has(.matrix-container.is-live) .eyebrow::before {
+  background: linear-gradient(90deg, #6df091, transparent);
+  box-shadow: 0 0 12px rgba(120, 255, 160, 0.85);
+}
+
+.contact:has(.matrix-container.is-live) .display em {
+  background-image: linear-gradient(100deg, #b7ffcb 0%, #5fe589 42%, #2fd06a 68%, #b7ffcb 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: #7df2a0;
+  text-shadow: 0 0 36px rgba(80, 240, 130, 0.3);
+}
+
+.contact:has(.matrix-container.is-live) .contact-lines,
+.contact:has(.matrix-container.is-live) .contact-line {
+  border-color: rgba(90, 230, 140, 0.18);
+}
+
+.contact:has(.matrix-container.is-live) .contact-line .k {
+  color: rgba(130, 225, 160, 0.72);
+}
+
+.contact:has(.matrix-container.is-live) .contact-line .go {
+  border-color: rgba(90, 230, 140, 0.3);
+  color: #9af4b4;
+}
+
+.contact:has(.matrix-container.is-live) .contact-form {
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(40, 200, 110, 0.1), transparent 58%),
+    linear-gradient(165deg, rgba(8, 16, 11, 0.95), rgba(3, 6, 4, 0.97));
+  border-color: rgba(90, 230, 140, 0.22);
+  box-shadow:
+    0 54px 110px -54px rgba(0, 0, 0, 1),
+    inset 0 1px 0 rgba(160, 255, 190, 0.07),
+    0 0 0 1px rgba(90, 230, 140, 0.06);
+}
+
+.contact:has(.matrix-container.is-live) .contact-form::after {
+  border-color: rgba(90, 230, 140, 0.12);
+}
+
+.contact:has(.matrix-container.is-live) .contact-form .form-head span {
+  color: #7df2a0;
+}
+
+@media (max-width: 900px) {
+  .contact .matrix-container.is-live::before {
+    opacity: 0.6;
+  }
+  /* Phones: almost no scrim — the rain is the point of the slab, the copy
+     already sits on the near-black screen. */
+  .contact .matrix-container.is-live::after {
+    background:
+      radial-gradient(620px 780px at 50% 46%, rgba(2, 4, 3, 0.34), rgba(2, 4, 3, 0.08) 66%, rgba(2, 4, 3, 0) 100%),
+      linear-gradient(180deg, rgba(2, 4, 3, 0.3) 0%, rgba(2, 4, 3, 0) 12%, rgba(2, 4, 3, 0) 88%, rgba(2, 4, 3, 0.34) 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* v6 hid the layer because a CSS animation cannot hold a composed frame.
+     The canvas can: the engine paints one deterministic still. */
+  .contact .matrix-container.is-live {
+    display: block;
+    opacity: 1;
+  }
+  .contact .matrix-container.is-live .matrix-pattern {
+    display: none;
+  }
+  .contact .matrix-container.is-live::before {
+    opacity: 0.5;
+  }
+}
