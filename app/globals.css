@@ -7261,3 +7261,636 @@ body::after {
     opacity: 0.5;
   }
 }
+
+/* ==========================================================================
+   THEME v9 — Journey "ascent" + Selected Work "gallery"
+   --------------------------------------------------------------------------
+   Both slabs get a canvas film (components/JourneyScene.tsx and
+   components/WorkScene.tsx) plus a CSS layer of pointer-reactive glass,
+   scroll-scrubbed previews and accent lighting. Contract for both scenes:
+
+     * The DOM is the source of truth. Every word stays real markup.
+     * The canvas only runs when the section carries `.is-live` (desktop
+       width, motion allowed). It is a viewport-tall canvas translated inside
+       the slab by JS; the slab itself keeps `overflow: hidden`, so the film
+       is clipped by the slab's rounded corners with zero layout change.
+     * ≤900px and prefers-reduced-motion: no canvas, no extra motion — the
+       clean readable layout.
+   ========================================================================== */
+
+/* ---- Journey: the canvas layer ------------------------------------------ */
+
+/* The canvas is absolutely positioned in the slab's content box; with
+   `overflow: hidden` on the section the film still reaches the slab's inner
+   edges top to bottom as the canvas translates. */
+.journey-scene-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  display: none;
+  width: 100%;
+  height: 100vh;
+  pointer-events: none;
+  will-change: transform;
+}
+
+#journey:has(.journey-scene-canvas) {
+  /* the canvas anchors to the border box, not the padded content box */
+  isolation: isolate;
+}
+
+.journey-scene-scrim,
+.journey-scene-progress,
+.journey-scene-hud {
+  display: none;
+}
+
+#journey.is-live .journey-scene-canvas {
+  display: block;
+}
+
+/* Keep the copy legible over the film: a soft scrim under the content only. */
+#journey.is-live .journey-scene-scrim {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(1100px 720px at 22% 28%, rgba(4, 4, 5, 0.72), rgba(4, 4, 5, 0.28) 58%, rgba(4, 4, 5, 0) 100%),
+    radial-gradient(900px 680px at 88% 62%, rgba(4, 4, 5, 0.5), rgba(4, 4, 5, 0.14) 60%, rgba(4, 4, 5, 0) 100%),
+    linear-gradient(180deg, rgba(4, 4, 5, 0.36) 0%, rgba(4, 4, 5, 0) 12%, rgba(4, 4, 5, 0) 86%, rgba(4, 4, 5, 0.44) 100%);
+}
+
+#journey.is-live > .wrap {
+  position: relative;
+  z-index: 2;
+}
+
+/* 2px gold progress hairline across the slab's top edge. */
+#journey.is-live .journey-scene-progress {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 4;
+  height: 2px;
+  will-change: transform;
+  background: rgba(255, 255, 255, 0.05);
+  pointer-events: none;
+}
+
+#journey.is-live .journey-scene-progress i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(var(--p, 0));
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, rgba(217, 180, 106, 0), var(--gold) 30%, var(--gold-hi) 78%, #fff6dd);
+  box-shadow: 0 0 14px rgba(240, 211, 145, 0.7);
+}
+
+/* Mono HUD pinned to the bottom of the viewport while the slab is on screen.
+   JS translates it with the sticky canvas (`transform`). */
+#journey.is-live .journey-scene-hud {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: absolute;
+  left: 50%;
+  top: 0;
+  z-index: 5;
+  width: max-content;
+  padding: 6px 13px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(8, 8, 10, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: none;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--silver-4);
+  will-change: transform;
+}
+
+#journey.is-live .journey-scene-hud b {
+  font-weight: 500;
+  color: var(--silver-2);
+}
+
+#journey.is-live .journey-scene-hud i {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+}
+
+/* Live slab background: deeper obsidian with a warm cast so the gold film
+   reads true. */
+#journey.is-live {
+  background:
+    radial-gradient(1100px 760px at 12% 4%, rgba(217, 180, 106, 0.09), transparent 62%),
+    radial-gradient(900px 680px at 96% 96%, rgba(159, 180, 201, 0.06), transparent 64%),
+    var(--black-2);
+}
+
+/* ---- Journey: timeline rail + chapters ---------------------------------- */
+
+.timeline-wrap {
+  position: relative;
+}
+
+.timeline-rail {
+  position: absolute;
+  width: 2px;
+  margin-left: -1px;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s var(--ease);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04));
+  border-radius: 2px;
+}
+
+.timeline-rail i {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform: scaleY(var(--rail, 0));
+  transform-origin: 50% 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold) 55%, rgba(217, 180, 106, 0.35));
+  box-shadow: 0 0 12px rgba(240, 211, 145, 0.6);
+  will-change: transform;
+}
+
+/* the rail only shows when the canvas film is live */
+#journey.is-live .timeline-rail {
+  opacity: 1;
+}
+
+/* Chapter chip ignites as the rail passes it (JS toggles .is-on). */
+.timeline-item .n {
+  position: relative;
+  z-index: 1;
+}
+
+.timeline-item.is-on .n {
+  border-color: rgba(240, 211, 145, 0.5);
+  background: color-mix(in oklab, var(--gold) 16%, rgba(255, 255, 255, 0.03));
+  color: var(--gold-hi);
+  box-shadow: 0 0 0 3px rgba(217, 180, 106, 0.1), 0 0 22px -4px rgba(240, 211, 145, 0.55);
+}
+
+/* Pointer spotlight on the stat / timeline / toolkit glass (JS sets
+   --mx / --my on the surface under the cursor). */
+.stat .stat-spot,
+.timeline-item .spot,
+.toolkit-col .spot {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease);
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 0%),
+    rgba(240, 211, 145, 0.16),
+    rgba(240, 211, 145, 0.04) 42%,
+    transparent 68%
+  );
+}
+
+.stat,
+.toolkit-col {
+  position: relative;
+}
+
+.stat > b,
+.stat > small,
+.toolkit-col > .n,
+.toolkit-col > h4,
+.toolkit-col > ul {
+  position: relative;
+  z-index: 1;
+}
+
+.timeline-item > div {
+  position: relative;
+  z-index: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stat:hover .stat-spot,
+  .timeline-item:hover .spot,
+  .toolkit-col:hover .spot {
+    opacity: 1;
+  }
+}
+
+/* Stat figures get a soft glow when hovered; the count keeps the gradient. */
+@media (hover: hover) and (pointer: fine) {
+  .stat:hover b {
+    filter: drop-shadow(0 0 18px rgba(240, 211, 145, 0.32));
+  }
+}
+
+/* Toolkit items stream in with a stagger on reveal (JS-off safe: --i defaults
+   to 0 and the list is visible without the reveal class). */
+.js .toolkit-col[data-reveal] li {
+  opacity: 0;
+  translate: 0 8px;
+  transition: opacity 0.6s var(--ease) calc(var(--d, 0ms) + 220ms + var(--i, 0) * 45ms),
+    translate 0.6s var(--ease) calc(var(--d, 0ms) + 220ms + var(--i, 0) * 45ms);
+}
+
+.js .toolkit-col[data-reveal].is-revealed li {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* Toolkit columns get a top rule that draws in on reveal. */
+.toolkit-col {
+  position: relative;
+}
+
+.toolkit-col::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 24px;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(217, 180, 106, 0.5), rgba(217, 180, 106, 0));
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.9s var(--ease) calc(var(--d, 0ms) + 120ms);
+  pointer-events: none;
+}
+
+.js .toolkit-col[data-reveal].is-revealed::before {
+  transform: scaleX(1);
+}
+
+/* ---- Journey: rise on scroll for the stage (subtle, CSS only) ----------- */
+
+#journey.is-live .journey-intro .display em {
+  text-shadow: 0 0 34px rgba(240, 211, 145, 0.22);
+}
+
+/* ---- Work: the canvas layer --------------------------------------------- */
+
+.work-scene-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  display: none;
+  width: 100%;
+  height: 100vh;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.work-scene-scrim,
+.work-scene-progress,
+.work-scene-hud {
+  display: none;
+}
+
+#work.is-live .work-scene-canvas {
+  display: block;
+}
+
+#work.is-live {
+  /* per-project accent, switched by WorkScene on --active-project */
+  --tone: var(--gold);
+  background:
+    radial-gradient(1100px 760px at 88% 0%, rgba(217, 180, 106, 0.07), transparent 62%),
+    radial-gradient(900px 700px at 0% 100%, rgba(159, 180, 201, 0.055), transparent 64%),
+    var(--black);
+}
+
+#work.is-live[data-active-tone="ember"] {
+  --tone: #ff9a6a;
+}
+
+#work.is-live[data-active-tone="gold"] {
+  --tone: var(--gold-hi);
+}
+
+#work.is-live[data-active-tone="steel"] {
+  --tone: var(--steel-hi);
+}
+
+#work.is-live .work-scene-scrim {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(1080px 720px at 78% 26%, rgba(4, 4, 5, 0.66), rgba(4, 4, 5, 0.24) 58%, rgba(4, 4, 5, 0) 100%),
+    radial-gradient(900px 680px at 8% 70%, rgba(4, 4, 5, 0.48), rgba(4, 4, 5, 0.12) 60%, rgba(4, 4, 5, 0) 100%),
+    linear-gradient(180deg, rgba(4, 4, 5, 0.38) 0%, rgba(4, 4, 5, 0) 11%, rgba(4, 4, 5, 0) 87%, rgba(4, 4, 5, 0.46) 100%);
+}
+
+#work.is-live > .wrap {
+  position: relative;
+  z-index: 2;
+}
+
+#work.is-live .work-scene-progress {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 4;
+  height: 2px;
+  will-change: transform;
+  background: rgba(255, 255, 255, 0.05);
+  pointer-events: none;
+}
+
+#work.is-live .work-scene-progress i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(var(--p, 0));
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, rgba(217, 180, 106, 0), var(--tone) 34%, var(--gold-hi) 80%, #fff6dd);
+  box-shadow: 0 0 14px color-mix(in oklab, var(--tone) 70%, transparent);
+  transition: background 0.6s var(--ease);
+}
+
+#work.is-live .work-scene-hud {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: absolute;
+  left: 50%;
+  top: 0;
+  z-index: 5;
+  width: max-content;
+  padding: 6px 13px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(8, 8, 10, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: none;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--silver-4);
+  will-change: transform;
+}
+
+#work.is-live .work-scene-hud b {
+  font-weight: 500;
+  color: var(--silver-2);
+}
+
+#work.is-live .work-scene-hud i {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  color: var(--tone);
+}
+
+/* ---- Work: project cards get an accent, a spotlight and a ghost numeral --- */
+
+.project {
+  position: relative;
+  --tone: var(--gold);
+  --tone-hi: var(--gold-hi);
+  transition: border-color 0.5s var(--ease), background 0.5s var(--ease), box-shadow 0.5s var(--ease);
+}
+
+.project[data-tone="ember"] {
+  --tone: #ff9a6a;
+  --tone-hi: #ffd2ad;
+}
+
+.project[data-tone="gold"] {
+  --tone: var(--gold);
+  --tone-hi: var(--gold-hi);
+}
+
+.project[data-tone="steel"] {
+  --tone: var(--steel-hi);
+  --tone-hi: #d7e3ee;
+}
+
+.project .project-spot {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s var(--ease);
+  background: radial-gradient(
+    560px circle at var(--mx, 50%) var(--my, 30%),
+    color-mix(in oklab, var(--tone) 12%, transparent),
+    color-mix(in oklab, var(--tone) 3%, transparent) 42%,
+    transparent 70%
+  );
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .project:hover .project-spot {
+    opacity: 1;
+  }
+}
+
+/* JS tracks the pointer on each card and sets --mx/--my for the spotlight. */
+.project > .project-spot {
+  --mx: 50%;
+  --my: 30%;
+}
+
+.project > .project-body,
+.project > .project-visual {
+  position: relative;
+  z-index: 1;
+}
+
+/* Huge ghost numeral behind each card, drifting on hover. */
+.project .project-ghost {
+  position: absolute;
+  left: clamp(22px, 3vw, 48px);
+  bottom: clamp(-8px, -0.7vw, -3px);
+  z-index: 0;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: clamp(6rem, 12vw, 11rem);
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in oklab, var(--tone) 22%, transparent);
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.42;
+  transition: opacity 0.5s var(--ease), transform 0.7s var(--ease);
+}
+
+.project:nth-child(even) .project-ghost {
+  left: auto;
+  right: clamp(22px, 3vw, 48px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .project:hover .project-ghost {
+    opacity: 0.95;
+    transform: translateY(-6px);
+  }
+}
+
+/* A soft accent glow behind the preview card that warms when the card is
+   hovered or is the one currently at the reading line. */
+.project .visual-glow {
+  position: absolute;
+  inset: -14% -10%;
+  z-index: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  background: radial-gradient(50% 50% at 50% 50%, color-mix(in oklab, var(--tone) 22%, transparent), transparent 70%);
+  filter: blur(30px);
+  opacity: 0.45;
+  transition: opacity 0.6s var(--ease);
+}
+
+.project:is(:hover, .is-current) .visual-glow {
+  opacity: 0.85;
+}
+
+.project.is-current {
+  border-color: color-mix(in oklab, var(--tone) 28%, var(--hairline));
+  box-shadow: 0 50px 110px -70px rgba(0, 0, 0, 1), inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 0 0 1px color-mix(in oklab, var(--tone) 8%, transparent);
+}
+
+/* Accent touches on the card copy */
+.project .project-meta .num,
+.project .project-details li::before {
+  color: var(--tone);
+  background-color: var(--tone);
+}
+
+.project .project-meta .num {
+  background: none;
+  text-shadow: 0 0 16px color-mix(in oklab, var(--tone) 42%, transparent);
+}
+
+.project h3 .badge {
+  background: var(--tone);
+  color: #0a0a0b;
+}
+
+/* ---- Work: scroll-scrubbed product previews ------------------------------ */
+
+/* While the Work film is live, each preview's scroll position follows how far
+   the reader has carried that card through the reading band (--scrub, set by
+   WorkScene). The keyframes below are added on top of the existing hover
+   scroll; JS paints the scrub with `--scrub` so the preview feels bound to
+   the scroll like a film. */
+#work.is-live .preview-scroll {
+  transition: transform 0.35s var(--ease);
+}
+
+#work.is-live .project:not(:hover):not(:focus-within) .preview-scroll {
+  transform: translateY(calc(var(--scrub, 0) * -50%));
+}
+
+#work.is-live .project:not(:hover):not(:focus-within) .preview-scroll,
+.project:is(:hover, :focus-within) .preview-scroll {
+  will-change: transform;
+}
+
+/* the browser chrome bar gets an accent dot for the URL pill */
+.preview-caption i {
+  background: var(--tone, var(--ember-bright));
+  box-shadow: 0 0 10px color-mix(in oklab, var(--tone, var(--ember-bright)) 70%, transparent);
+}
+
+/* preview frame picks up a thin accent rim */
+.project .preview-shell {
+  border-color: color-mix(in oklab, var(--tone) 22%, var(--hairline-2));
+}
+
+/* ---- Work: tag pills and links pick up the accent ------------------------ */
+
+.tag-pill {
+  transition: transform 0.3s var(--ease), border-color 0.3s var(--ease), background 0.3s var(--ease),
+    color 0.3s var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tag-pill:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in oklab, var(--tone, var(--gold)) 55%, transparent);
+    background: color-mix(in oklab, var(--tone, var(--gold)) 12%, transparent);
+    color: var(--silver);
+  }
+}
+
+/* ---- Both: small-screen and reduced-motion fallbacks --------------------- */
+
+@media (max-width: 900px) {
+  #journey.is-live .journey-scene-scrim,
+  #work.is-live .work-scene-scrim,
+  #journey.is-live .journey-scene-hud,
+  #work.is-live .work-scene-hud,
+  #journey.is-live .journey-scene-progress,
+  #work.is-live .work-scene-progress {
+    display: none;
+  }
+  .journey-scene-canvas,
+  .work-scene-canvas {
+    display: none !important;
+  }
+  .project .project-ghost {
+    font-size: clamp(4.5rem, 22vw, 8rem);
+  }
+  .project .visual-glow {
+    inset: -8% -4%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-scene-canvas,
+  .work-scene-canvas,
+  #journey.is-live .journey-scene-hud,
+  #work.is-live .work-scene-hud,
+  #journey.is-live .journey-scene-progress,
+  #work.is-live .work-scene-progress {
+    display: none !important;
+  }
+  #journey .journey-scene-scrim,
+  #work .work-scene-scrim {
+    display: none !important;
+  }
+  .timeline-rail {
+    display: none;
+  }
+  .js .toolkit-col[data-reveal] li {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+  .project .visual-glow {
+    filter: none;
+    opacity: 0.35;
+  }
+  .project .project-spot {
+    display: none;
+  }
+}

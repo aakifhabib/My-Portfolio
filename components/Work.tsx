@@ -2,6 +2,7 @@ import { projects } from "@/lib/content";
 import { ArrowUpRight, Mail, Plus } from "@/components/icons";
 import Preview, { PreviewBelow } from "@/components/Previews";
 import HoloCard from "@/components/HoloCard";
+import WorkScene from "@/components/WorkScene";
 
 const previewUrls: Record<string, string> = {
   dukaanwhats: "dukaanwhats.pk/s/premiumstore",
@@ -12,6 +13,10 @@ const previewUrls: Record<string, string> = {
 export default function Work() {
   return (
     <section id="work" className="section" aria-labelledby="work-title">
+      {/* Canvas film (aurora lights per project, drifting dust, comet track,
+          pointer physics). Desktop + motion only; the DOM never depends on it. */}
+      <WorkScene />
+
       <div className="wrap">
         <div className="section-head" data-reveal data-num="01">
           <span className="idx">
@@ -33,7 +38,19 @@ export default function Work() {
         </div>
 
         {projects.map((project, i) => (
-          <article className="project" key={project.slug} data-reveal data-num={project.index} style={{ ["--d" as string]: `${Math.min(i, 2) * 70}ms` }}>
+          <article
+            className="project"
+            key={project.slug}
+            data-reveal
+            data-num={project.index}
+            data-tone={i === 0 ? "ember" : i === 1 ? "gold" : "steel"}
+            style={{ ["--d" as string]: `${Math.min(i, 2) * 70}ms` }}
+          >
+            <span className="project-spot" aria-hidden="true" />
+            <span className="project-ghost" aria-hidden="true">
+              {project.index}
+            </span>
+
             <div className="project-body">
               <div className="project-meta">
                 <span className="num">{project.index}</span>
@@ -90,6 +107,7 @@ export default function Work() {
             </div>
 
             <div className="project-visual" data-reveal="scale" data-tilt style={{ ["--d" as string]: "140ms" }}>
+              <span className="visual-glow" aria-hidden="true" />
               <HoloCard className="preview-holo" tone={project.featured ? "ember" : "gold"} auto={project.featured}>
                 <div className="preview">
                   <div className="preview-shell">
