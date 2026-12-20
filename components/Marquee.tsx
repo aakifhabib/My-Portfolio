@@ -15,9 +15,11 @@ export default function Marquee() {
 
   return (
     <div className="marquee" role="marquee" aria-label="Skills: web design, app development, AI agents, spreadsheets, marketing and support">
-      <div className="marquee-track">
-        {group("a")}
-        {group("b")}
+      <div className="marquee-stage">
+        <div className="marquee-track">
+          {group("a")}
+          {group("b")}
+        </div>
       </div>
     </div>
   );

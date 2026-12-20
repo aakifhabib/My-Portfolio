@@ -5,6 +5,7 @@ import { faqs, profile, projects } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 import MotionProvider from "@/components/MotionProvider";
 import ScrollFX from "@/components/ScrollFX";
+import DepthFX from "@/components/DepthFX";
 
 const title = `${profile.name} — Website Designer, App Developer & AI Builder`;
 const description =
@@ -166,6 +167,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {children}
         <MotionProvider />
         <ScrollFX />
+        <DepthFX />
       </body>
     </html>
   );

@@ -7,6 +7,7 @@ import Services from "@/components/Services";
 import Journey from "@/components/Journey";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
+import FlowRail from "@/components/FlowRail";
 
 export default function HomePage() {
   return (
@@ -23,6 +24,7 @@ export default function HomePage() {
         <Services />
         <Journey />
         <Contact />
+        <FlowRail />
       </main>
       <Footer />
     </>

@@ -7894,3 +7894,1250 @@ body::after {
     display: none;
   }
 }
+
+/* ==========================================================================
+   THEME v10 — "PARALLAX FIELD": a site-wide premium 3D pass
+   --------------------------------------------------------------------------
+   Every slab now sits in one shared perspective. Three mechanisms, all
+   additive on top of the v9 films (Hero WebGL, About particle film, Work
+   gallery film, Journey ascent film, Contact green rain — none touched):
+
+     1. A POINTER FIELD. components/DepthFX.tsx writes --px / --py (-1..1)
+        to <html>. The hero headline, portrait stack, badges, marquee ribbon,
+        section eyebrows, ghost numerals and footer watermark are pulled /
+        pushed by it, so the page leans together like one glass panel under
+        the cursor.
+     2. MAGNETIC CALLS-TO-ACTION. The same module writes --mgx / --mgy on
+        buttons, the header CTA, copy chips and the footer socials, pulling
+        them a few pixels toward the cursor. CSS turns that into a small
+        perspective tilt plus a gold underglow.
+     3. PER-SURFACE 3D. Project cards, service cards, FAQ rows, stat tiles,
+        timeline rows, toolkit columns, fact rows and the contact form all
+        get real perspective transforms with inner planes lifted in Z.
+        Project cards also gain a travelling specular sweep.
+
+   Everything here is gated: only desktop widths (min-width: 901px) with
+   motion allowed see the pointer field, and prefers-reduced-motion collapses
+   every transform / animation back to the flat resting state. ≤900px keeps
+   the clean readable layout. No copy, link or control is changed.
+   ========================================================================== */
+
+/* ---- 0. Tokens + shared easing ------------------------------------------ */
+
+:root {
+  --depth-ease: cubic-bezier(0.16, 0.84, 0.24, 1);
+  --depth-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --px: 0;
+  --py: 0;
+  --mgx: 0px;
+  --mgy: 0px;
+}
+
+/* ---- 1. Flow rail: the whole page as a visible route -------------------- */
+
+.flow-rail {
+  display: none;
+}
+
+@media (min-width: 1180px) {
+  .flow-rail {
+    display: block;
+    position: fixed;
+    right: 18px;
+    top: 50%;
+    z-index: 46;
+    width: 168px;
+    translate: 0 -50%;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    font-family: var(--mono);
+    transition: opacity 0.6s var(--ease),
+    visibility 0.6s;
+  }
+
+  /* The rail fades in once the reader has left the hero (and stays out of
+     the tab order until then, so no-JS visitors never land on invisible links). */
+  .flow-rail[data-on] {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* Hairline track + gold fill sit behind the nodes. */
+  .flow-rail-track {
+    position: absolute;
+    right: 8px;
+    top: 14px;
+    bottom: 14px;
+    width: 1px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 1px;
+    overflow: hidden;
+  }
+
+  .flow-rail-track i {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: 50% 0;
+    transform: scaleY(var(--flow, 0));
+    background: linear-gradient(180deg, var(--gold-hi), var(--gold) 55%, var(--steel-hi));
+    box-shadow: 0 0 10px rgba(240, 211, 145, 0.7);
+  }
+
+  .flow-rail ul {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    pointer-events: auto;
+  }
+
+  .flow-rail li {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .flow-rail a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 2px 0;
+    color: var(--silver-3);
+    outline-offset: 6px;
+  }
+
+  /* Node dot: rests as a hairline ring, lights up gold on the active slab. */
+  .flow-rail-dot {
+    position: relative;
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(10, 10, 12, 0.8);
+    transition: border-color 0.35s var(--ease),
+    background 0.35s var(--ease),
+    box-shadow 0.4s var(--ease),
+    transform 0.45s var(--depth-spring);
+  }
+
+  .flow-rail-dot::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+    border: 1px solid rgba(240, 211, 145, 0);
+    transition: border-color 0.45s var(--ease),
+    inset 0.45s var(--ease);
+  }
+
+  /* The label tag is a dark glass pill that only appears for the row under
+     the cursor / keyboard focus, so the rail never sits on top of the copy. */
+  .flow-rail-tag {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 7px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--hairline);
+    background: rgba(7, 7, 8, 0.86);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: 0;
+    translate: 10px 0;
+    transition: opacity 0.3s var(--ease),
+    translate 0.4s var(--depth-ease),
+    color 0.3s var(--ease);
+  }
+
+  .flow-rail-tag b {
+    font-weight: 500;
+    color: var(--gold);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .flow-rail a:hover .flow-rail-tag,
+    .flow-rail a:focus-visible .flow-rail-tag {
+      opacity: 1;
+      translate: 0 0;
+      color: var(--silver);
+    }
+    .flow-rail a:hover .flow-rail-dot,
+    .flow-rail a:focus-visible .flow-rail-dot {
+      border-color: var(--gold-hi);
+      transform: scale(1.25);
+    }
+  }
+
+  .flow-rail li[data-active] .flow-rail-dot {
+    border-color: var(--gold-hi);
+    background: var(--gold-hi);
+    box-shadow: 0 0 14px rgba(240, 211, 145, 0.85), 0 0 30px rgba(240, 211, 145, 0.35);
+    transform: scale(1.3);
+  }
+
+  .flow-rail li[data-active] .flow-rail-dot::after {
+    inset: -6px;
+    border-color: rgba(240, 211, 145, 0.5);
+  }
+}
+
+/* ---- 2. Header: a floating glass plane with depth ----------------------- */
+
+.site-header {
+  perspective: 1200px;
+}
+
+.brand-mark {
+  transform-style: preserve-3d;
+  transition: transform 0.6s var(--depth-spring),
+    background 0.3s var(--ease),
+    box-shadow 0.4s var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 901px) {
+  .brand:hover .brand-mark {
+    transform: rotateY(180deg) rotate(90deg) translateZ(10px);
+  }
+}
+
+@media (min-width: 981px) {
+  .main-nav a {
+    transform-style: preserve-3d;
+    transition: background 0.25s var(--ease),
+    color 0.25s var(--ease),
+    transform 0.4s var(--depth-spring),
+    box-shadow 0.35s var(--ease);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .main-nav a:hover {
+      transform: translateZ(10px) translateY(-1px);
+    }
+  }
+
+  .main-nav a.is-active {
+    box-shadow: inset 0 0 0 1px rgba(217, 180, 106, 0.42), 0 8px 20px -14px rgba(217, 180, 106, 0.55);
+  }
+}
+
+/* ---- 3. Hero: the whole stage leans with the pointer -------------------- */
+
+/* Entrance keyframes re-authored with individual properties (translate /
+   opacity / clip-path) so `transform` belongs to the pointer-driven
+   perspective. Same timing and feel as the v4 `rise` / `fade-up` / `float`. */
+@keyframes rise-3d {
+  from {
+    opacity: 0;
+    translate: 0 0.45em;
+    clip-path: inset(-0.2em -0.2em 100% -0.2em);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    clip-path: inset(-0.2em -0.2em -0.4em -0.2em);
+  }
+}
+
+@keyframes fade-up-3d {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes fade-side-3d {
+  from {
+    opacity: 0;
+    translate: 26px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes float-3d {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -8px;
+  }
+}
+
+@media (min-width: 901px) {
+  .hero h1 .line {
+    animation-name: rise-3d;
+  }
+
+  .hero .availability,
+  .hero .hero-lede,
+  .hero .hero-actions,
+  .hero .hero-meta,
+  .hero .hero-foot,
+  .hero .orbit-badge {
+    animation-name: fade-up-3d;
+  }
+
+  .hero-visual {
+    animation-name: fade-side-3d;
+  }
+
+  .hero .hero-note {
+    animation-name: float-3d;
+  }
+}
+
+@media (min-width: 901px) {
+  /* Headline lines lift in Z and drift on the field. The entrance keyframe is
+     authored with translate/rotate (individual properties) in v10 so the
+     `transform` below is free to carry the pointer-driven perspective. */
+  .hero h1 {
+    transform-style: preserve-3d;
+  }
+
+  .hero h1 .line {
+    transform-origin: 0 50%;
+    transition: transform 0.5s var(--depth-ease),
+    translate 1.15s var(--ease),
+    opacity 1.15s var(--ease),
+    clip-path 1.15s var(--ease);
+    will-change: transform;
+  }
+
+  .hero h1 .line:nth-child(1) {
+    transform: perspective(900px) translateZ(26px) rotateY(calc(var(--px) * 4.5deg)) rotateX(calc(var(--py) * -2.4deg));
+  }
+
+  .hero h1 .line:nth-child(2) {
+    transform: perspective(900px) translateZ(6px) translateX(calc(var(--px) * 9px)) rotateY(calc(var(--px) * 2.6deg))
+      rotateX(calc(var(--py) * -1.4deg));
+  }
+
+  .availability {
+    transform: translate3d(calc(var(--px) * -6px), calc(var(--py) * -4px), 0);
+    transition: transform 0.6s var(--depth-ease),
+    border-color 0.4s var(--ease),
+    box-shadow 0.4s var(--ease);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 28px -18px rgba(0, 0, 0, 0.95),
+      0 0 0 1px rgba(217, 180, 106, 0.05);
+  }
+
+  .hero-lede {
+    transform: translate3d(calc(var(--px) * 5px), calc(var(--py) * 3px), 0);
+    transition: transform 0.7s var(--depth-ease);
+  }
+
+  /* Meta strip: three glass cells that step forward in Z, left to right. */
+  .hero-meta {
+    transform-style: preserve-3d;
+  }
+
+  .hero-meta > div {
+    transform-origin: 50% 100%;
+    transform: perspective(800px) rotateX(calc(var(--py) * -5deg)) translateZ(calc(4px + var(--py) * -8px));
+    transition: transform 0.6s var(--depth-ease),
+    background 0.4s var(--ease);
+    border-radius: 12px 12px 0 0;
+    padding-bottom: 12px;
+  }
+
+  .hero-meta > div:nth-child(2) {
+    transform: perspective(800px) rotateX(calc(var(--py) * -5deg)) translateZ(calc(12px + var(--py) * -8px));
+  }
+
+  .hero-meta > div:nth-child(3) {
+    transform: perspective(800px) rotateX(calc(var(--py) * -5deg)) translateZ(calc(20px + var(--py) * -8px));
+  }
+
+  /* Portrait stack: three planes at distinct depths moving at distinct rates. */
+  .portrait-stage {
+    transform-style: preserve-3d;
+  }
+
+  .portrait-stage::before {
+    transform: rotate(2.2deg) translate3d(calc(var(--px) * 16px), calc(var(--py) * 12px), 0);
+    transition: transform 0.9s var(--depth-ease),
+    background 0.7s var(--ease);
+    box-shadow: 0 30px 60px -30px rgba(217, 180, 106, 0.35);
+  }
+
+  .hero-visual:hover .portrait-stage::before {
+    transform: rotate(3.4deg) scale(1.015) translate3d(calc(var(--px) * 20px), calc(var(--py) * 15px), 0);
+  }
+
+  .portrait-grid {
+    transform: translate3d(calc(var(--px) * -14px), calc(var(--py) * -10px), 0);
+    transition: transform 0.9s var(--depth-ease);
+  }
+
+  .portrait-holo {
+    transform: translate3d(calc(var(--px) * 7px), calc(var(--py) * 5px), 0);
+    transition: transform 0.8s var(--depth-ease);
+  }
+
+  .portrait-stage .hero-note {
+    transform: translate3d(calc(var(--px) * -24px), calc(var(--py) * -16px), 0);
+    transition: transform 0.8s var(--depth-ease),
+    box-shadow 0.4s var(--ease);
+  }
+
+  .orbit-badge {
+    transform: translate3d(calc(var(--px) * 26px), calc(var(--py) * 18px), 0);
+    transition: transform 0.8s var(--depth-ease),
+    box-shadow 0.4s var(--ease);
+    box-shadow: 0 18px 36px -18px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(240, 211, 145, 0.08),
+      0 0 34px -8px rgba(217, 180, 106, 0.3);
+  }
+
+  /* Portrait caption: the asterisk spins out of the frame plane on hover. */
+  .portrait-caption .asterisk {
+    transition: transform 1.4s var(--depth-spring);
+  }
+
+  .hero-visual:hover .portrait-caption .asterisk {
+    transform: rotate(180deg) scale(1.12);
+  }
+
+  .hero .hero-foot {
+    transform: translate3d(0, calc(var(--py) * 5px), 0);
+    transition: transform 0.8s var(--depth-ease);
+  }
+}
+
+/* ---- 4. Marquee: a tilted film strip over a floor grid ------------------ */
+
+.marquee {
+  perspective: 900px;
+  isolation: isolate;
+}
+
+.marquee .marquee-stage {
+  display: flex;
+  width: max-content;
+}
+
+.marquee .marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 46s linear infinite;
+  will-change: transform;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@media (min-width: 901px) {
+  .marquee {
+    padding: 26px 0 22px;
+    overflow: hidden;
+  }
+
+  /* Rotating the stage about X gives the belt a real plane in perspective. */
+  .marquee .marquee-stage {
+    transform: rotateX(14deg) rotateZ(-1.4deg) rotateY(calc(var(--px) * 2.6deg)) translateZ(0);
+    transform-origin: 50% 50%;
+    transition: transform 0.9s var(--depth-ease);
+    padding: 6px 0;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .marquee:hover .marquee-stage {
+      transform: rotateX(6deg) rotateZ(-0.4deg) rotateY(calc(var(--px) * 1.4deg)) translateZ(24px) scale(1.012);
+    }
+  }
+
+  .marquee::before,
+  .marquee::after {
+    z-index: 3;
+  }
+
+  /* Each item sits on the strip; hovering lifts it toward the reader. */
+  .marquee-group span {
+    position: relative;
+    transform-style: preserve-3d;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+    transition: color 0.35s var(--ease),
+    transform 0.5s var(--depth-ease);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .marquee-group span:hover {
+      color: var(--gold-hi);
+      transform: translateZ(26px) translateY(-2px);
+    }
+  }
+}
+
+/* ---- 5. Section heads + ghost numerals gain depth ----------------------- */
+
+@media (min-width: 901px) {
+  .section-head {
+    transform-style: preserve-3d;
+  }
+
+  .section-head .idx {
+    transform: perspective(900px) translateZ(18px) rotateY(calc(var(--px) * 3deg));
+    transition: transform 0.7s var(--depth-ease);
+    transform-origin: 0 50%;
+  }
+
+  .section-head .tag {
+    transform: perspective(900px) translateZ(10px) rotateY(calc(var(--px) * -3deg));
+    transition: transform 0.7s var(--depth-ease);
+    transform-origin: 100% 50%;
+  }
+
+  /* Ghost numerals drift against the pointer for a parallax split. */
+  .section.is-inview::after {
+    translate: calc(var(--px) * -18px) calc(var(--reveal-z, 0) * -46px + var(--py) * -12px);
+  }
+
+  /* Section leads step back a plane so the eyebrow + heading feel nearer. */
+  .work-lead h2,
+  .services-lead h2,
+  .faq-head h3 {
+    transform-origin: 0 60%;
+    transition: transform 0.8s var(--depth-ease);
+    will-change: transform;
+  }
+
+  .work-lead h2,
+  .services-lead h2 {
+    transform: perspective(1100px) translateZ(22px) rotateY(calc(var(--px) * 2.4deg)) rotateX(calc(var(--py) * -1.6deg));
+  }
+
+  .faq-head h3 {
+    transform: perspective(1100px) translateZ(16px) rotateY(calc(var(--px) * 2deg));
+  }
+
+  .work-lead p,
+  .services-lead p,
+  .faq-head > p {
+    transform: perspective(1100px) translateZ(-10px) translateX(calc(var(--px) * 6px));
+    transition: transform 0.8s var(--depth-ease);
+  }
+}
+
+/* ---- 6. Work: project cards become 3D planes ---------------------------- */
+
+.project {
+  transform-style: preserve-3d;
+}
+
+/* Project-specific lean pivoting from the card's own centre; the inner
+   planes step toward the reader while the card is tilted. */
+.project[data-tilt] {
+  transform: perspective(1400px) rotateY(calc(var(--ratio-x) * 3.2deg)) rotateX(calc(var(--ratio-y) * -2.4deg))
+    translateZ(var(--proj-lift, 0px));
+  transition: transform 0.6s var(--depth-ease),
+    border-color 0.5s var(--ease),
+    background 0.5s var(--ease),
+    box-shadow 0.5s var(--ease) var(--d, 0ms),
+    opacity 1s var(--ease) var(--d, 0ms),
+    translate 1.05s var(--depth-ease) var(--d, 0ms),
+    scale 1.05s var(--depth-ease) var(--d, 0ms),
+    rotate 1.05s var(--depth-ease) var(--d, 0ms);
+}
+
+.project[data-tilt].is-tilting {
+  --proj-lift: 10px;
+  transition: transform 0.14s linear,
+    border-color 0.5s var(--ease),
+    box-shadow 0.5s var(--ease);
+}
+
+.project > .project-body,
+.project > .project-visual {
+  position: relative;
+  z-index: 1;
+  transition: transform 0.6s var(--depth-ease);
+}
+
+.project > .project-body {
+  transform: translateZ(0);
+}
+
+.project > .project-visual {
+  transform: translateZ(22px);
+}
+
+.project.is-tilting > .project-body {
+  transform: translateZ(18px);
+}
+
+.project.is-tilting > .project-visual {
+  transform: translateZ(60px);
+}
+
+
+.project .project-body {
+  transform-style: preserve-3d;
+}
+
+.project .project-body > * {
+  transition: transform 0.5s var(--depth-ease);
+}
+
+.project.is-tilting .project-meta {
+  transform: translateZ(26px);
+}
+
+.project.is-tilting h3 {
+  transform: translateZ(42px);
+}
+
+.project.is-tilting .project-tagline {
+  transform: translateZ(30px);
+}
+
+/* The preview itself leans a touch on its own --ratio values, on top of the
+   card's lean, so the two planes stack into real parallax. */
+.project .project-visual[data-tilt] {
+  transform-style: preserve-3d;
+  transform: rotateY(calc(var(--ratio-x, 0) * -4.5deg)) rotateX(calc(var(--ratio-y, 0) * 3.5deg))
+    translateZ(22px);
+  transition: transform 0.5s var(--depth-ease);
+}
+
+.project.is-tilting .project-visual[data-tilt] {
+  transform: rotateY(calc(var(--ratio-x, 0) * -6deg)) rotateX(calc(var(--ratio-y, 0) * 4.5deg)) translateZ(60px);
+  transition: transform 0.14s linear;
+}
+
+.project.is-tilting .project-visual .visual-glow {
+  transform: translateZ(-10px) scale(1.12);
+  opacity: 0.9;
+}
+
+.project .project-visual .visual-glow {
+  transition: opacity 0.6s var(--ease),
+    transform 0.7s var(--depth-ease);
+}
+
+/* ---- 7. Services: cards that stand up off the slab ---------------------- */
+
+@media (min-width: 901px) {
+  .service-card.tilt {
+    --tilt-max: 9deg;
+    transform-style: preserve-3d;
+    transform: perspective(950px) rotateY(calc(var(--tilt-max) * var(--ratio-x))) rotateX(calc(var(--tilt-max) * -1 * var(--ratio-y)))
+      translateY(var(--lift)) translateZ(0);
+    transition: transform 0.5s var(--depth-spring),
+    box-shadow 0.5s var(--ease) var(--d, 0ms),
+    border-color 0.5s var(--ease),
+    background 0.5s var(--ease),
+    opacity 1s var(--ease) var(--d, 0ms),
+    translate 1.05s var(--depth-ease) var(--d, 0ms),
+    scale 1.05s var(--depth-ease) var(--d, 0ms),
+    rotate 1.05s var(--depth-ease) var(--d, 0ms);
+  }
+
+  .service-card.tilt.is-tilting {
+    transition: transform 0.13s linear,
+    box-shadow 0.5s var(--ease),
+    border-color 0.5s var(--ease);
+  }
+
+  /* Inner planes lift in a cascade while the card is tilted. */
+  .service-card.tilt > * {
+    transform: translateZ(0);
+    transition: transform 0.5s var(--depth-ease);
+  }
+
+  .service-card.tilt.is-tilting .service-top {
+    transform: translateZ(44px);
+  }
+
+  .service-card.tilt.is-tilting h3 {
+    transform: translateZ(34px);
+  }
+
+  .service-card.tilt.is-tilting p {
+    transform: translateZ(18px);
+  }
+
+  .service-card.tilt.is-tilting .service-tags {
+    transform: translateZ(28px);
+  }
+
+  .service-card.tilt:hover {
+    box-shadow:
+      0 46px 90px -42px color-mix(in oklab, var(--glow) 62%, transparent),
+      0 0 0 1px color-mix(in oklab, var(--glow) 46%, transparent),
+      inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  }
+
+  .service-card.tilt::after {
+    transition: opacity 0.5s var(--ease),
+    transform 0.7s var(--depth-ease);
+  }
+
+  .service-card.tilt.is-tilting::after {
+    transform: translateZ(-18px) scale(1.06);
+  }
+}
+
+/* ---- 8. FAQ: rows flip up into place and lean --------------------------- */
+
+@media (min-width: 901px) {
+  .faq-item {
+    transform-origin: 50% 0;
+    transition: background 0.45s var(--ease),
+    transform 0.6s var(--depth-ease),
+    box-shadow 0.5s var(--ease) var(--d, 0ms),
+    opacity 1s var(--ease) var(--d, 0ms),
+    translate 1.05s var(--depth-ease) var(--d, 0ms),
+    scale 1.05s var(--depth-ease) var(--d, 0ms),
+    rotate 1.05s var(--depth-ease) var(--d, 0ms);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .faq-item:hover {
+      transform: perspective(1200px) rotateX(calc(var(--py) * -1.6deg)) translateZ(10px);
+      box-shadow: 0 20px 44px -34px rgba(0, 0, 0, 0.95);
+    }
+  }
+
+  .faq-item[data-open] {
+    transform: perspective(1200px) translateZ(14px);
+    box-shadow: 0 26px 54px -40px rgba(0, 0, 0, 0.95), inset 0 0 0 1px rgba(217, 180, 106, 0.24);
+  }
+
+  .faq-item[data-open] .faq-ic {
+    box-shadow: 0 8px 20px -8px rgba(217, 180, 106, 0.75);
+  }
+
+  /* The answer slides in from behind the question plane. */
+  .faq-a {
+    transform-origin: 50% 0;
+    transition: grid-template-rows 0.5s var(--ease),
+    opacity 0.5s var(--ease),
+    transform 0.6s var(--depth-ease);
+  }
+
+  .faq-item:not([data-open]) .faq-a {
+    opacity: 0;
+    transform: rotateX(-10deg) translateY(-6px);
+  }
+
+  .faq-item[data-open] .faq-a {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---- 9. Journey + toolkit: inner planes in Z ---------------------------- */
+
+@media (min-width: 901px) {
+  .journey-intro {
+    transform-style: preserve-3d;
+  }
+
+  .journey-intro .display {
+    transform: perspective(1000px) translateZ(24px);
+    transition: transform 0.7s var(--depth-ease);
+  }
+
+  .journey-intro .display em {
+    display: inline-block;
+    transform: translateZ(18px) translateY(2px);
+    transition: transform 0.8s var(--depth-spring);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .journey-intro:hover .display em {
+      transform: translateZ(34px) translateY(-2px) rotateX(6deg);
+    }
+  }
+
+  /* Stats: tiles step forward and warm while tilted. */
+  .stat[data-tilt] {
+    --tilt-max: 7deg;
+    transform: perspective(800px) rotateY(calc(var(--tilt-max) * var(--ratio-x, 0)))
+      rotateX(calc(var(--tilt-max) * -1 * var(--ratio-y, 0))) translateY(var(--lift, 0px));
+    transition: transform 0.45s var(--depth-spring),
+    background 0.4s var(--ease),
+    box-shadow 0.45s var(--ease),
+    opacity 1s var(--ease) var(--d, 0ms),
+    translate 1.05s var(--depth-ease) var(--d, 0ms),
+    scale 1.05s var(--depth-ease) var(--d, 0ms),
+    rotate 1.05s var(--depth-ease) var(--d, 0ms);
+  }
+
+  .stat[data-tilt].is-tilting {
+    --lift: -6px;
+    transition: transform 0.13s linear,
+    background 0.4s var(--ease),
+    box-shadow 0.45s var(--ease);
+  }
+
+  .stat[data-tilt] b {
+    transform: translateZ(26px);
+    transition: transform 0.45s var(--depth-ease),
+    text-shadow 0.45s var(--ease);
+  }
+
+  .stat[data-tilt].is-tilting b {
+    transform: translateZ(46px);
+    text-shadow: 0 6px 26px rgba(240, 211, 145, 0.35);
+  }
+
+  .stat[data-tilt] small {
+    transform: translateZ(14px);
+    transition: transform 0.45s var(--depth-ease);
+  }
+
+  .stat[data-tilt].is-tilting small {
+    transform: translateZ(28px);
+  }
+
+  /* Timeline rows lean deeper and their title steps toward the reader. */
+  .timeline-item[data-tilt] {
+    transform-style: preserve-3d;
+    transform: perspective(1100px) rotateY(calc(2.4deg * var(--ratio-x, 0))) rotateX(calc(1.6deg * var(--ratio-y, 0)))
+      translateZ(calc(var(--lift, 0px) * 1.4)) translateX(calc(var(--ratio-x, 0) * 6px));
+    transition: transform 0.45s var(--depth-ease),
+    background 0.45s var(--ease),
+    box-shadow 0.45s var(--ease) var(--d, 0ms),
+    opacity 1s var(--ease) var(--d, 0ms),
+    translate 1.05s var(--depth-ease) var(--d, 0ms),
+    scale 1.05s var(--depth-ease) var(--d, 0ms),
+    rotate 1.05s var(--depth-ease) var(--d, 0ms);
+  }
+
+  .timeline-item[data-tilt].is-tilting {
+    --lift: -6px;
+    transition: transform 0.13s linear,
+    background 0.45s var(--ease),
+    box-shadow 0.45s var(--ease);
+  }
+
+  .timeline-item[data-tilt] .n {
+    transform: translateZ(18px);
+  }
+
+  .timeline-item[data-tilt].is-tilting .n {
+    transform: translateZ(36px);
+  }
+
+  .timeline-item[data-tilt] > div {
+    transform: translateZ(8px);
+  }
+
+  .timeline-item[data-tilt].is-tilting > div {
+    transform: translateZ(24px);
+  }
+
+  .timeline-item[data-tilt] .n,
+  .timeline-item[data-tilt] > div {
+    transition: transform 0.45s var(--depth-ease);
+  }
+
+  /* Toolkit columns cascade their lists toward the reader while tilted. */
+  .toolkit-col[data-tilt] {
+    transform-style: preserve-3d;
+    transform: perspective(1000px) rotateY(calc(5deg * var(--ratio-x, 0))) rotateX(calc(-4deg * var(--ratio-y, 0)))
+      translateZ(var(--col-lift, 0px));
+    transition: transform 0.5s var(--depth-spring),
+    background 0.45s var(--ease),
+    box-shadow 0.45s var(--ease) var(--d, 0ms),
+    opacity 1s var(--ease) var(--d, 0ms),
+    translate 1.05s var(--depth-ease) var(--d, 0ms),
+    scale 1.05s var(--depth-ease) var(--d, 0ms),
+    rotate 1.05s var(--depth-ease) var(--d, 0ms);
+  }
+
+  .toolkit-col[data-tilt].is-tilting {
+    --col-lift: 14px;
+    transition: transform 0.13s linear,
+    background 0.45s var(--ease),
+    box-shadow 0.45s var(--ease);
+  }
+
+  .toolkit-col[data-tilt] .n,
+  .toolkit-col[data-tilt] h4 {
+    transition: transform 0.45s var(--depth-ease);
+  }
+
+  .toolkit-col[data-tilt].is-tilting .n {
+    transform: translateZ(30px);
+  }
+
+  .toolkit-col[data-tilt].is-tilting h4 {
+    transform: translateZ(24px);
+  }
+
+  .toolkit-col[data-tilt] li {
+    transform: translateZ(10px);
+  }
+
+  .js .toolkit-col[data-tilt] li {
+    transition: transform 0.45s var(--depth-ease),
+    color 0.25s var(--ease),
+    opacity 0.6s var(--ease) calc(var(--d, 0ms) + 220ms + var(--i, 0) * 45ms),
+    translate 0.6s var(--ease) calc(var(--d, 0ms) + 220ms + var(--i, 0) * 45ms);
+  }
+
+  .toolkit-col[data-tilt].is-tilting li {
+    transform: translateZ(calc(18px + var(--i, 0) * 4px));
+  }
+}
+
+/* ---- 10. About: fact rows as 3D tiles ---------------------------------- */
+
+@media (min-width: 901px) {
+  .facts.about-facts[data-tilt] {
+    transform: none;
+  }
+
+  .facts.about-facts > div {
+    transform-origin: 50% 100%;
+    transform: perspective(900px) rotateX(calc(-5deg * var(--ratio-y, 0))) translateZ(calc(var(--ratio-y, 0) * -8px));
+    transition: transform 0.5s var(--depth-ease),
+    background 0.4s var(--ease),
+    box-shadow 0.4s var(--ease);
+  }
+
+  .facts.about-facts > div:hover {
+    transform: perspective(900px) rotateX(calc(-5deg * var(--ratio-y, 0))) translateZ(20px);
+    box-shadow: 0 18px 38px -28px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  }
+
+  .facts.about-facts .v {
+    transition: transform 0.45s var(--depth-ease);
+  }
+
+  .facts.about-facts > div:hover .v {
+    transform: translateZ(16px);
+  }
+}
+
+/* ---- 11. Contact: the form becomes a floating glass slab ---------------- */
+
+@media (min-width: 901px) {
+  .contact-grid > [data-tilt] {
+    transform-style: preserve-3d;
+    transform: perspective(1200px) rotateY(calc(var(--ratio-x) * -4.2deg)) rotateX(calc(var(--ratio-y) * 3.4deg))
+      translateZ(var(--form-lift, 0px));
+    transition: transform 0.6s var(--depth-ease),
+    opacity 1s var(--ease) var(--d, 0ms),
+    translate 1.05s var(--depth-ease) var(--d, 0ms),
+    scale 1.05s var(--depth-ease) var(--d, 0ms),
+    rotate 1.05s var(--depth-ease) var(--d, 0ms);
+  }
+
+  .contact-grid > [data-tilt].is-tilting {
+    --form-lift: 14px;
+    transition: transform 0.15s linear;
+  }
+
+  .contact-form {
+    transform-style: preserve-3d;
+    transition: box-shadow 0.6s var(--ease),
+    border-color 0.5s var(--ease);
+  }
+
+  .contact-form > * {
+    transition: transform 0.5s var(--depth-ease);
+  }
+
+  .contact-grid > [data-tilt].is-tilting .form-head {
+    transform: translateZ(36px);
+  }
+
+  .contact-grid > [data-tilt].is-tilting .form-submit {
+    transform: translateZ(28px);
+  }
+
+  .contact-grid > [data-tilt].is-tilting .field-row {
+    transform: translateZ(16px);
+  }
+
+  /* Contact lines: the icon and copy chip lift out of the row on hover. */
+  .contact-line {
+    transform-style: preserve-3d;
+  }
+
+  .contact-line .go,
+  .contact-line .copy-btn {
+    transition: background 0.3s var(--ease),
+    border-color 0.3s var(--ease),
+    color 0.3s var(--ease),
+    transform 0.4s var(--depth-spring);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .contact-line:hover {
+      transform: perspective(1000px) translateZ(14px) rotateY(calc(var(--px) * 2deg));
+    }
+
+    .contact-line:hover .copy-btn {
+      transform: translateZ(26px) translateY(-2px);
+    }
+  }
+}
+
+/* Contact copy gets a gentle stagger in Z across its parts. */
+@media (min-width: 901px) {
+  .contact-copy {
+    transform-style: preserve-3d;
+  }
+
+  .contact-copy .display {
+    transform: perspective(1100px) translateZ(22px);
+    transition: transform 0.7s var(--depth-ease);
+  }
+
+  .contact-copy > p {
+    transform: perspective(1100px) translateZ(8px);
+    transition: transform 0.7s var(--depth-ease);
+  }
+
+  .contact-copy .contact-lines {
+    transform: perspective(1100px) translateZ(-4px);
+    transition: transform 0.7s var(--depth-ease);
+  }
+
+  .contact-copy .contact-actions {
+    transform: perspective(1100px) translateZ(14px);
+    transition: transform 0.7s var(--depth-ease);
+  }
+}
+
+/* ---- 12. Footer: watermark, socials and back-to-top in 3D --------------- */
+
+.site-footer {
+  perspective: 1300px;
+  isolation: isolate;
+}
+
+.footer-ghost {
+  transition: translate 0.9s var(--depth-ease),
+    opacity 0.6s var(--ease);
+}
+
+@media (min-width: 901px) {
+  .footer-ghost {
+    translate: calc(-50% + var(--px) * 26px) calc(var(--py) * 10px);
+  }
+
+  .footer-top .brand-mark {
+    transition: transform 0.7s var(--depth-spring),
+    box-shadow 0.4s var(--ease);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .footer-top .brand:hover .brand-mark {
+      transform: rotateY(180deg) rotate(45deg) translateZ(14px);
+    }
+  }
+
+  .footer-socials a {
+    transform-style: preserve-3d;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .footer-socials a:hover {
+      transform: translateZ(18px) translateY(-4px) rotateX(-10deg) rotateY(12deg);
+    }
+  }
+
+  .footer-nav a {
+    transition: transform 0.4s var(--depth-ease),
+    color 0.25s var(--ease);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .footer-nav a:hover {
+      transform: translateZ(14px) translateX(4px);
+    }
+  }
+
+  .footer-bottom a {
+    transition: color 0.25s var(--ease),
+    transform 0.4s var(--depth-spring);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .footer-bottom a:hover {
+      transform: translateZ(16px) translateY(-3px);
+    }
+  }
+}
+
+/* ---- 13. Magnetic calls-to-action (DepthFX writes --mgx / --mgy) -------- */
+
+@media (min-width: 901px) {
+  .btn,
+  .header-cta,
+  .copy-btn,
+  .menu-toggle {
+    transform: translate3d(var(--mgx, 0px), var(--mgy, 0px), 0) rotateX(calc(var(--mgy, 0px) * -0.7deg))
+      rotateY(calc(var(--mgx, 0px) * 0.9deg));
+    transition: transform 0.3s var(--depth-ease),
+    background 0.3s var(--ease),
+    border-color 0.3s var(--ease),
+    color 0.3s var(--ease),
+    box-shadow 0.35s var(--ease);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover {
+      transform: translate3d(var(--mgx, 0px), var(--mgy, 0px), 0) translateY(-3px) scale(1.02)
+        rotateX(calc(var(--mgy, 0px) * -1deg)) rotateY(calc(var(--mgx, 0px) * 1.1deg));
+    }
+
+    /* Ghost and light buttons keep their flat hover look — only the solid
+       primary actions get the gold underglow. */
+    .btn:not(.btn--ghost):not(.btn--light):hover {
+      box-shadow: 0 22px 44px -18px rgba(240, 211, 145, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .header-cta:hover {
+      transform: translate3d(var(--mgx, 0px), var(--mgy, 0px), 0) translateY(-2px)
+        rotateX(calc(var(--mgy, 0px) * -1deg)) rotateY(calc(var(--mgx, 0px) * 1.1deg));
+    }
+  }
+
+  .btn:active {
+    transform: translate3d(var(--mgx, 0px), var(--mgy, 0px), 0) translateY(0) scale(0.985);
+  }
+
+}
+
+/* ---- 14. Tag pills as tiny 3D chips ------------------------------------ */
+
+@media (min-width: 901px) {
+  .tag-pill {
+    transform-style: preserve-3d;
+    transition: transform 0.35s var(--depth-spring),
+    border-color 0.3s var(--ease),
+    background 0.3s var(--ease),
+    color 0.3s var(--ease),
+    box-shadow 0.35s var(--ease);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .tag-pill:hover {
+      transform: translateZ(12px) translateY(-3px) rotateX(-8deg);
+      box-shadow: 0 8px 18px -10px rgba(217, 180, 106, 0.65);
+    }
+  }
+}
+
+/* ---- 15. A warm floor glow under the footer slab ------------------------ */
+
+.site-footer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 120%, rgba(217, 180, 106, 0.07), transparent 60%);
+}
+
+/* ---- 16. Fallbacks: ≤900px stays flat, reduced motion is still ---------- */
+
+@media (max-width: 900px) {
+  .marquee .marquee-stage {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The headline entrance moves to individual properties for v10; under
+     reduced motion the 0.001ms ramp rule above already lands it at rest. */
+  .flow-rail {
+    display: none !important;
+  }
+
+  .hero h1 .line,
+  .availability,
+  .hero-lede,
+  .hero-meta > div,
+  .portrait-stage::before,
+  .portrait-grid,
+  .portrait-holo,
+  .portrait-stage .hero-note,
+  .orbit-badge,
+  .hero .hero-foot,
+  .section-head .idx,
+  .section-head .tag,
+  .footer-ghost,
+  .btn,
+  .header-cta,
+  .copy-btn,
+  .menu-toggle,
+  .tag-pill,
+  .project[data-tilt],
+  .project > .project-body,
+  .project > .project-visual,
+  .project .project-body > *,
+  .project .project-visual .visual-glow,
+  .service-card.tilt,
+  .service-card.tilt > *,
+  .faq-item,
+  .faq-a,
+  .stat[data-tilt],
+  .stat[data-tilt] b,
+  .stat[data-tilt] small,
+  .timeline-item[data-tilt],
+  .timeline-item[data-tilt] .n,
+  .timeline-item[data-tilt] > div,
+  .toolkit-col[data-tilt],
+  .toolkit-col[data-tilt] li,
+  .toolkit-col[data-tilt] .n,
+  .toolkit-col[data-tilt] h4,
+  .facts.about-facts > div,
+  .facts.about-facts .v,
+  .contact-grid > [data-tilt],
+  .contact-form,
+  .contact-form > *,
+  .contact-line,
+  .contact-line .go,
+  .contact-line .copy-btn,
+  .contact-copy .display,
+  .contact-copy > p,
+  .contact-copy .contact-lines,
+  .contact-copy .contact-actions,
+  .journey-intro .display,
+  .journey-intro .display em {
+    transform: none !important;
+    translate: none !important;
+    rotate: none !important;
+    transition: none !important;
+  }
+
+  .marquee .marquee-stage,
+  .work-lead h2,
+  .services-lead h2,
+  .faq-head h3,
+  .work-lead p,
+  .services-lead p,
+  .faq-head > p {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .faq-item:not([data-open]) .faq-a {
+    opacity: 1;
+  }
+
+  .section.is-inview::after {
+    translate: none !important;
+  }
+}

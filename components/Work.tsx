@@ -42,6 +42,7 @@ export default function Work() {
             className="project"
             key={project.slug}
             data-reveal
+            data-tilt
             data-num={project.index}
             data-tone={i === 0 ? "ember" : i === 1 ? "gold" : "steel"}
             style={{ ["--d" as string]: `${Math.min(i, 2) * 70}ms` }}
