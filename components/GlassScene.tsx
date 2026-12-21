@@ -480,7 +480,6 @@ async function setup(mod: Three, host: HTMLDivElement, canvas: HTMLCanvasElement
 
     bgCanvas.width = Math.round(W * dpr);
     bgCanvas.height = Math.round(H * dpr);
-    drawHeadline();
 
     backMat.uniforms.uResolution.value.set(bw, bh);
     frontMat.uniforms.uResolution.value.set(bw, bh);
@@ -501,6 +500,10 @@ async function setup(mod: Three, host: HTMLDivElement, canvas: HTMLCanvasElement
 
     const px = Math.min(H * 0.385, W * (mobile ? 0.42 : 0.235));
     pivot.scale.setScalar((px / H) * visH);
+
+    // Rasterise the headline replica *after* the cube centre is known so the
+    // text block shifts under the glass on the very first frame.
+    drawHeadline();
   };
 
   /* ---- model loading ---------------------------------------------- */
@@ -663,6 +666,11 @@ async function setup(mod: Three, host: HTMLDivElement, canvas: HTMLCanvasElement
     if (!cube.visible) {
       renderer.setRenderTarget(null);
       renderer.clear();
+      renderer.setRenderTarget(rtBack);
+      renderer.render(bgScene, bgCamera);
+      renderer.setRenderTarget(rtFront);
+      renderer.render(bgScene, bgCamera);
+      renderer.setRenderTarget(null);
       return;
     }
 
@@ -779,11 +787,12 @@ async function setup(mod: Three, host: HTMLDivElement, canvas: HTMLCanvasElement
   settleTimers.push(window.setTimeout(redrawSoon, 1500));
   if (document.fonts?.ready) void document.fonts.ready.then(() => settleTimers.push(window.setTimeout(redrawSoon, 80)));
 
-  // First frame straight away so there is never an empty flash.
+  // First frame straight away so there is never an empty flash; `data-live`
+  // (which fades the layer in) is set when the cube geometry is installed —
+  // from the GLB, or the rounded-box fallback if the fetch fails.
   backMat.uniforms.uTime.value = 2.4;
   frontMat.uniforms.uTime.value = 2.4;
   draw();
-  host.setAttribute("data-live", "");
 
   const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => layout()) : null;
   resizeObserver?.observe(host);
