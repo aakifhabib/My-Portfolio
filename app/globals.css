@@ -9143,24 +9143,26 @@ body::after {
 }
 
 /* ==========================================================================
-   THEME v11 — "GLASS CUBE": the Design World cuboid layered into the hero
+   THEME v11 — "GLASS CUBE": the Design World cuboid that travels the page
    --------------------------------------------------------------------------
-   components/GlassScene.tsx mounts a transparent WebGL canvas between the
-   hero backdrop (z-index 0) and the hero copy (z-index 2). It draws a
-   rotatable glass cuboid that refracts a rasterised replica of the hero's own
-   headline. The canvas itself is pointer-events:none; the hero section
-   forwards drags to it (see GlassScene), so the DOM copy, buttons, portrait
-   and header keep working exactly as before.
+   components/GlassScene.tsx mounts one transparent WebGL canvas in a fixed,
+   full-viewport layer (`app/page.tsx`, next to the flow rail). It draws a
+   rotatable glass cuboid that refracts a rasterised replica of the heading of
+   the section it is currently visiting, and glides between the free pockets of
+   each section as the reader scrolls (see the station table in GlassScene).
 
-   The canvas is blended with `screen`, so the black outside the cube adds
-   nothing and only the glass itself lights the hero. Hidden on ≤900px where
-   the hero stacks, and under reduced motion it renders a single still frame.
+   The layer sits above the content (z-index 3) but below the header and the
+   flow rail, and is `pointer-events: none`; GlassScene listens on `window` and
+   only starts a spin when the press lands on the cube itself, so copy, cards,
+   links and forms keep working exactly as before. Blended with `screen`, so
+   the black outside the cube adds nothing and only the glass lights the page.
+   Hidden on ≤900px, and under reduced motion it steps between still frames.
    ========================================================================== */
 
-.hero-glass {
-  position: absolute;
+.glass-layer {
+  position: fixed;
   inset: 0;
-  z-index: 1;
+  z-index: 3;
   pointer-events: none;
   opacity: 0;
   transition: opacity 1.1s var(--ease);
@@ -9168,7 +9170,7 @@ body::after {
   overflow: hidden;
 }
 
-.hero-glass canvas {
+.glass-layer canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -9176,32 +9178,46 @@ body::after {
   display: block;
 }
 
-/* While a drag is in flight anywhere over the hero, show the grabbing hand
-   and keep the copy from being text-selected by the gesture. */
-.hero:has(.hero-glass.is-dragging) {
-  cursor: grabbing;
+/* Fade in once the first frame is drawn (the component adds data-live after
+   the model settles, and the fallback frame shows the cube immediately). */
+.glass-layer[data-live] {
+  opacity: 0.96;
 }
 
-.hero.is-grabbing {
-  cursor: grabbing;
+/* Added for the duration of one read–measure cycle: every reveal-parked block
+   is put back at its resting layout so the glass layer measures where content
+   *will* sit, not where the entrance animation currently holds it. The class
+   is added and removed inside a single frame and is never painted. */
+.is-glass-measuring [data-reveal] {
+  opacity: 1 !important;
+  translate: none !important;
+  scale: none !important;
+  rotate: none !important;
+  transition: none !important;
+}
+
+/* Hovering the cube offers a grab cursor; dragging anywhere on it spins it
+   without selecting page text. GlassScene toggles these on <html>. */
+.is-glass-hover,
+.is-glass-hover * {
+  cursor: grab;
+}
+
+.is-glass-dragging,
+.is-glass-dragging * {
+  cursor: grabbing !important;
   -webkit-user-select: none;
   user-select: none;
 }
 
-/* Fade in once the first frame is drawn (the component adds data-live after
-   the model settles, and the fallback frame shows the cube immediately). */
-.hero-glass[data-live] {
-  opacity: 0.96;
-}
-
 @media (max-width: 900px) {
-  .hero-glass {
+  .glass-layer {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-glass {
+  .glass-layer {
     opacity: 0.96;
     transition: none;
   }
