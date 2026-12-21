@@ -8,6 +8,7 @@ import Journey from "@/components/Journey";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import FlowRail from "@/components/FlowRail";
+import GlassScene from "@/components/GlassScene";
 
 export default function HomePage() {
   return (
@@ -26,6 +27,7 @@ export default function HomePage() {
         <Contact />
         <FlowRail />
       </main>
+      <GlassScene />
       <Footer />
     </>
   );

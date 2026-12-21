@@ -2,7 +2,6 @@ import { profile } from "@/lib/content";
 import { ArrowDown, ArrowUpRight, Asterisk, Mail } from "@/components/icons";
 import HoloCard from "@/components/HoloCard";
 import HeroBackdrop from "@/components/HeroBackdrop";
-import GlassScene from "@/components/GlassScene";
 import type { CSSProperties } from "react";
 
 /* Drifting light particles over the portrait — positions are fixed so the
@@ -20,7 +19,6 @@ export default function Hero() {
   return (
     <section className="hero" id="top" aria-labelledby="hero-title">
       <HeroBackdrop />
-      <GlassScene />
       <div className="wrap hero-grid">
         <div className="hero-copy">
           <p className="availability">
