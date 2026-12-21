@@ -9141,3 +9141,68 @@ body::after {
     translate: none !important;
   }
 }
+
+/* ==========================================================================
+   THEME v11 — "GLASS CUBE": the Design World cuboid layered into the hero
+   --------------------------------------------------------------------------
+   components/GlassScene.tsx mounts a transparent WebGL canvas between the
+   hero backdrop (z-index 0) and the hero copy (z-index 2). It draws a
+   rotatable glass cuboid that refracts a rasterised replica of the hero's own
+   headline. The canvas itself is pointer-events:none; the hero section
+   forwards drags to it (see GlassScene), so the DOM copy, buttons, portrait
+   and header keep working exactly as before.
+
+   The canvas is blended with `screen`, so the black outside the cube adds
+   nothing and only the glass itself lights the hero. Hidden on ≤900px where
+   the hero stacks, and under reduced motion it renders a single still frame.
+   ========================================================================== */
+
+.hero-glass {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.1s var(--ease);
+  mix-blend-mode: screen;
+  overflow: hidden;
+}
+
+.hero-glass canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* While a drag is in flight anywhere over the hero, show the grabbing hand
+   and keep the copy from being text-selected by the gesture. */
+.hero:has(.hero-glass.is-dragging) {
+  cursor: grabbing;
+}
+
+.hero.is-grabbing {
+  cursor: grabbing;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Fade in once the first frame is drawn (the component adds data-live after
+   the model settles, and the fallback frame shows the cube immediately). */
+.hero-glass[data-live] {
+  opacity: 0.96;
+}
+
+@media (max-width: 900px) {
+  .hero-glass {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-glass {
+    opacity: 0.96;
+    transition: none;
+  }
+}
