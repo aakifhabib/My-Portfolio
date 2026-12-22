@@ -3,5 +3,5 @@
  * Override with NEXT_PUBLIC_SITE_URL at build time (e.g. on Vercel).
  */
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://stackcraftstudios.vercel.app"
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://aakifstacks.vercel.app"
 ).replace(/\/+$/, "");
