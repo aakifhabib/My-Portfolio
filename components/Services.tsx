@@ -51,7 +51,12 @@ export default function Services() {
                   <ArrowUpRight size={15} />
                 </span>
               </div>
-              <h3>{service.title}</h3>
+              <a
+                href="#contact"
+                className="service-cover"
+                aria-labelledby={`service-title-${service.index}`}
+              />
+              <h3 id={`service-title-${service.index}`}>{service.title}</h3>
               <p>{service.description}</p>
               <p className="service-outcome">{service.outcome}</p>
               <div className="service-tags" aria-label="Capabilities">

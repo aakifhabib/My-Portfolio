@@ -104,8 +104,8 @@ export default function Hero() {
               AI agents &amp; commerce tools for Pakistani businesses.
             </div>
 
-            <div className="orbit-badge" aria-hidden="true">
-              <svg className="ring" viewBox="0 0 120 120">
+            <a href="#work" className="orbit-badge" aria-label="Scroll to selected work">
+              <svg className="ring" viewBox="0 0 120 120" aria-hidden="true">
                 <defs>
                   <path id="orbit-path" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" />
                 </defs>
@@ -115,10 +115,10 @@ export default function Hero() {
                   </textPath>
                 </text>
               </svg>
-              <span className="core">
+              <span className="core" aria-hidden="true">
                 <ArrowDown size={22} />
               </span>
-            </div>
+            </a>
           </div>
 
           <div className="hero-foot">

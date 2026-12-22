@@ -159,11 +159,16 @@ function setup(
     mesh.frustumCulled = false;
     scene.add(mesh);
 
+    // Cap the pixel ratio so 3x phones don't pay for a 3x fragment shader.
+    // The shader only draws soft ribbons, so a lower cap costs nothing visually.
+    const setPixelRatio = () => {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    };
+    setPixelRatio();
+
     const resize = () => {
       const width = Math.max(1, host.clientWidth);
       const height = Math.max(1, host.clientHeight);
-      // Cap the pixel ratio so 3x phones don't pay for a 3x fragment shader.
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.setSize(width, height, false);
       const buffer = renderer.getDrawingBufferSize(new Vector2());
       uniforms.resolution.value.set(buffer.x, buffer.y);
@@ -177,6 +182,29 @@ function setup(
 
     // Draw the first frame immediately so there is no flash of emptiness.
     render();
+
+    // While the visitor is scrolling the waves are the least important thing
+    // on screen: drop the buffer to a lower resolution so the frame budget goes
+    // to the scroll itself, then restore it once the scrolling stops.
+    const highRatio = () => Math.min(window.devicePixelRatio || 1, 1.5);
+    const lowRatio = () => Math.min(highRatio(), 0.75);
+    let qualityTimer = 0;
+    const busy = () => {
+      if (reduceMotion) return;
+      if (renderer.getPixelRatio() !== lowRatio()) {
+        renderer.setPixelRatio(lowRatio());
+        resize();
+      }
+      window.clearTimeout(qualityTimer);
+      qualityTimer = window.setTimeout(() => {
+        if (renderer.getPixelRatio() !== highRatio()) {
+          renderer.setPixelRatio(highRatio());
+          resize();
+        }
+      }, 160);
+    };
+    window.addEventListener("scroll", busy, { passive: true });
+    window.addEventListener("touchmove", busy, { passive: true });
 
     // ResizeObserver tracks the hero box (font load, orientation, mobile
     // toolbar); the window listener is a cheap belt-and-braces fallback.
@@ -246,6 +274,9 @@ function setup(
     return () => {
       running = false;
       stop();
+      window.clearTimeout(qualityTimer);
+      window.removeEventListener("scroll", busy);
+      window.removeEventListener("touchmove", busy);
       document.removeEventListener("visibilitychange", onVisibility);
       intersection?.disconnect();
       resizeObserver?.disconnect();
