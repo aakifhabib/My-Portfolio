@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { nav, profile } from "@/lib/content";
 import { Asterisk, Mail } from "@/components/icons";
 
@@ -8,6 +8,8 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string>("");
+  const panelRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     // Only re-render when the header crosses its sticky threshold, and at most
@@ -54,13 +56,49 @@ export default function Header() {
   }, []);
 
   useEffect(() => {
-    document.documentElement.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+
+    // Lock the page while the sheet is up, move focus into it, and keep Tab
+    // cycling inside it until it closes (WAI-ARIA dialog behaviour).
+    const panel = panelRef.current;
+    const previousOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+
+    const focusables = () =>
+      panel
+        ? Array.from(
+            panel.querySelectorAll<HTMLElement>(
+              'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+            ),
+          ).filter((el) => el.offsetParent !== null)
+        : [];
+
+    // Wait one frame so the sheet is visible (and its links are focusable)
+    // before moving focus into it.
+    const focusFrame = window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => focusables()[0]?.focus());
+    });
+
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        toggleRef.current?.focus();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = focusables();
+      if (!items.length) return;
+      const edge = event.shiftKey ? items[0] : items[items.length - 1];
+      if (document.activeElement === edge) {
+        event.preventDefault();
+        (event.shiftKey ? items[items.length - 1] : items[0]).focus();
+      }
     };
+
     window.addEventListener("keydown", onKey);
     return () => {
-      document.documentElement.style.overflow = "";
+      window.cancelAnimationFrame(focusFrame);
+      document.documentElement.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKey);
     };
   }, [open]);
@@ -101,6 +139,7 @@ export default function Header() {
           <button
             type="button"
             className="menu-toggle"
+            ref={toggleRef}
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-menu"
@@ -120,7 +159,13 @@ export default function Header() {
         <span className="scroll-progress" aria-hidden="true" />
       </header>
 
-      <div id="mobile-menu" className={`mobile-panel${open ? " is-open" : ""}`} aria-hidden={!open}>
+      <div
+        id="mobile-menu"
+        ref={panelRef}
+        className={`mobile-panel${open ? " is-open" : ""}`}
+        aria-hidden={!open}
+        inert={!open}
+      >
         <nav aria-label="Mobile">
           {nav.map((item) => (
             <a key={item.id} href={item.href} onClick={() => setOpen(false)}>

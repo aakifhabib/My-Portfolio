@@ -9222,3 +9222,171 @@ body::after {
     transition: none;
   }
 }
+
+/* ==========================================================================
+   THEME v12 — "UX PASS": reachability, touch targets and failure handling
+   --------------------------------------------------------------------------
+   Small, functional additions on top of the visual themes above:
+   - the service cards' titles are real links; their hit area is stretched
+     over the whole card (title, copy and arrow are one target).
+   - the hero orbit badge is a link to Selected Work instead of decoration.
+   - on touch devices every control meets the 44 px target guideline.
+   - the contact form's error state offers prefilled email / WhatsApp
+     hand-offs so a failed send is never a dead end.
+   ========================================================================== */
+
+/* The skip link targets <main tabindex="-1">: don't ring the whole page. */
+main:focus {
+  outline: none;
+}
+
+/* ---- Service cards: one cover link per card ----------------------------- */
+
+/* An empty anchor laid over the whole card: the title stays selectable text
+   and the card becomes a single 44px-plus target that goes to Contact. It sits
+   above the card's own children (each is its own stacking context at z 2). */
+.service-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  text-decoration: none;
+}
+
+.service-cover:focus-visible {
+  outline: 2px solid var(--gold-hi);
+  outline-offset: 3px;
+  border-radius: var(--radius);
+}
+
+.service-card:hover h3,
+.service-card:focus-within h3 {
+  color: var(--gold-hi);
+}
+
+.service-card:focus-within {
+  border-color: color-mix(in oklab, var(--glow) 52%, rgba(243, 239, 229, 0.24));
+}
+
+/* ---- Hero orbit badge: an actual anchor --------------------------------- */
+
+a.orbit-badge {
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.45s var(--ease), border-color 0.4s var(--ease), box-shadow 0.4s var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.orbit-badge:hover {
+    transform: translateY(-3px);
+    border-color: var(--gold);
+    box-shadow: 0 18px 34px -18px rgba(240, 211, 145, 0.5);
+  }
+  a.orbit-badge:hover .core {
+    transform: translateY(2px);
+  }
+}
+
+a.orbit-badge .core {
+  transition: transform 0.4s var(--ease);
+}
+
+a.orbit-badge:focus-visible {
+  outline: 2px solid var(--gold-hi);
+  outline-offset: 4px;
+}
+
+/* ---- Contact form: explicit fallback actions on failure ----------------- */
+
+.form-status.error > div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.form-fallbacks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fallback-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 178, 164, 0.5);
+  background: rgba(255, 122, 104, 0.12);
+  color: #ffe1da;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  transition: background 0.25s var(--ease), border-color 0.25s var(--ease), color 0.25s var(--ease);
+}
+
+.fallback-link:hover {
+  background: rgba(255, 122, 104, 0.24);
+  border-color: rgba(255, 178, 164, 0.85);
+  color: #fff;
+}
+
+.fallback-link:focus-visible {
+  outline: 2px solid #ffe1da;
+  outline-offset: 2px;
+}
+
+/* ---- Touch targets: 44 px minimum on coarse pointers -------------------- */
+
+@media (pointer: coarse) {
+  .menu-toggle {
+    width: 44px;
+    height: 44px;
+  }
+
+  .footer-socials a {
+    width: 44px;
+    height: 44px;
+  }
+
+  .contact-line .go {
+    width: 44px;
+    height: 44px;
+  }
+
+  .copy-btn {
+    min-height: 40px;
+    padding: 10px 14px;
+  }
+
+  .footer-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .footer-bottom a {
+    min-height: 44px;
+  }
+
+  .link-arrow {
+    min-height: 44px;
+  }
+
+  .faq-q {
+    min-height: 56px;
+  }
+}
+
+/* The mobile sheet must be focusable the moment it opens: `visibility` flips
+   instantly on the way in and only waits for the fade on the way out. */
+.mobile-panel {
+  transition: opacity 0.35s var(--ease), transform 0.35s var(--ease), visibility 0s linear 0.35s;
+}
+
+.mobile-panel.is-open {
+  transition: opacity 0.35s var(--ease), transform 0.35s var(--ease), visibility 0s linear 0s;
+}

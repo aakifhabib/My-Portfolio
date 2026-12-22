@@ -23,6 +23,7 @@ export default function ContactForm() {
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<Status>({ state: "idle" });
   const [sending, setSending] = useState(false);
+  const [fallback, setFallback] = useState<{ mailto: string; whatsapp: string } | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -47,6 +48,13 @@ export default function ContactForm() {
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
       setStatus({ state: "idle" });
+      // Move focus to the first field that needs attention so keyboard and
+      // screen-reader visitors are not left wondering why nothing happened.
+      const firstBad = (["name", "email", "message"] as FieldName[]).find((k) => nextErrors[k]);
+      if (firstBad) {
+        const el = form.querySelector<HTMLElement>(`[name="${firstBad}"]`);
+        el?.focus();
+      }
       return;
     }
 
@@ -85,7 +93,19 @@ export default function ContactForm() {
       setStatus({ state: "success" });
       form.reset();
       setErrors({});
+      setFallback(null);
     } catch {
+      // Don't lose what they wrote: offer prefilled email / WhatsApp hand-offs.
+      const subject = encodeURIComponent(`Portfolio enquiry — ${values.name.trim()}`);
+      const body = encodeURIComponent(
+        `${values.message.trim()}\n\n— ${values.name.trim()}\n${values.email.trim()}`,
+      );
+      setFallback({
+        mailto: `mailto:${profile.email}?subject=${subject}&body=${body}`,
+        whatsapp: `${profile.whatsapp}?text=${encodeURIComponent(
+          `Hi Muhammad — ${values.name.trim()} here (${values.email.trim()}).\n\n${values.message.trim()}`,
+        )}`,
+      });
       setStatus({ state: "error" });
     } finally {
       setSending(false);
@@ -93,7 +113,14 @@ export default function ContactForm() {
   };
 
   return (
-    <form ref={formRef} className="contact-form" onSubmit={handleSubmit} noValidate aria-label="Contact form">
+    <form
+      ref={formRef}
+      className="contact-form"
+      onSubmit={handleSubmit}
+      noValidate
+      aria-label="Contact form"
+      aria-busy={sending}
+    >
       <div className="form-head">
         <h3>Send a message</h3>
         <span>Goes straight to my inbox</span>
@@ -201,14 +228,25 @@ export default function ContactForm() {
             <circle cx="12" cy="12" r="9" />
             <path d="M12 8v5M12 16.5v.01" />
           </svg>
-          <span>
-            The form couldn&apos;t send just now. Please email me directly at{" "}
-            <a href={`mailto:${profile.email}`}>{profile.email}</a> or message me on{" "}
-            <a href={profile.whatsapp} target="_blank" rel="noopener noreferrer">
-              WhatsApp
-            </a>
-            .
-          </span>
+          <div>
+            <span>
+              The form couldn&apos;t send just now — your message is still in the fields above. Send it straight
+              from your own inbox or WhatsApp instead:
+            </span>
+            <div className="form-fallbacks">
+              <a href={fallback?.mailto ?? `mailto:${profile.email}`} className="fallback-link">
+                Email it to me
+              </a>
+              <a
+                href={fallback?.whatsapp ?? profile.whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="fallback-link"
+              >
+                Send on WhatsApp
+              </a>
+            </div>
+          </div>
         </div>
       ) : null}
 
