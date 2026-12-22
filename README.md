@@ -42,7 +42,7 @@ Preview the exported site with `npx serve out`.
 
 ## Deploy
 
-- **Vercel** — import `aakifhabib/My-Portfolio`; the Next.js preset works as-is (`output: "export"` is detected). Optionally set `NEXT_PUBLIC_SITE_URL` (for example `https://stackcraftstudios.vercel.app`) so canonical/OG/sitemap URLs match the production domain. Default: `https://stackcraftstudios.vercel.app`.
+- **Vercel** — import `aakifhabib/My-Portfolio`; the Next.js preset works as-is (`output: "export"` is detected). Optionally set `NEXT_PUBLIC_SITE_URL` (for example `https://aakifstacks.vercel.app`) so canonical/OG/sitemap URLs match the production domain. Default: `https://aakifstacks.vercel.app`.
 - **Any static host** — upload the `out/` folder.
 
 ## Structure

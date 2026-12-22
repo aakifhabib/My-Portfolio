@@ -410,7 +410,7 @@ async function setup(mod: Three, host: HTMLDivElement, canvas: HTMLCanvasElement
   let replicaSrcBox: Rect4 | null = null;
 
   // Replica state.
-  let replicaTex = "";
+  let replicaTex = HERO_TEX;
   let replicaKey = "";
   let replicaAt = -1e9;
 
@@ -1177,7 +1177,13 @@ async function setup(mod: Three, host: HTMLDivElement, canvas: HTMLCanvasElement
   };
 
   const refreshReplica = (now: number, force: boolean) => {
+    // The refracted heading follows the station the block is resting on, and
+    // swaps at the nadir of each hop (see sampleTarget).
     const tex = tgt.tex || HERO_TEX;
+    if (tex !== replicaTex) {
+      replicaTex = tex;
+      replicaKey = "";
+    }
     const src = replicaSrcBox;
     const key = [
       Math.round(cur.x / 36),
