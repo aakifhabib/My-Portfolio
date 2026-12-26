@@ -9,7 +9,7 @@ import DepthFX from "@/components/DepthFX";
 
 const title = `${profile.name} — Website Designer, App Developer & AI Builder`;
 const description =
-  "Muhammad Aakif is a website designer, app developer and AI builder from Rawalpindi, Pakistan — five years of experience across web, apps, AI agents, Excel and Google Sheets, digital marketing and customer support.";
+  "Muhammad Aakif is a website designer, app developer and AI builder from Rawalpindi, Pakistan — five years across customer service and team leadership, then web, apps, AI agents, Excel and Google Sheets, and digital marketing.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -102,7 +102,21 @@ const structuredData = {
         "Microsoft Excel",
         "Google Sheets",
         "Digital marketing",
-        "Customer support",
+        "Customer service",
+        "Team leadership",
+        "Sales",
+        "Training & coaching",
+        "Operations",
+      ],
+      alumniOf: {
+        "@type": "CollegeOrUniversity",
+        name: "Fazaia Intermediate College (FIC), PAF Base Nur Khan",
+        educationalLevel: "F.Sc (Faculty of Science), 2021–2023",
+      },
+      hasCredential: [
+        { "@type": "EducationalOccupationalCredential", name: "Office 365" },
+        { "@type": "EducationalOccupationalCredential", name: "Amazon Course (6 months)" },
+        { "@type": "EducationalOccupationalCredential", name: "Google Spreadsheets" },
       ],
       sameAs: [profile.github],
     },

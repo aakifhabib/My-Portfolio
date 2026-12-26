@@ -1,5 +1,5 @@
 import { profile } from "@/lib/content";
-import { ArrowUpRight, Mail, MapPin, Phone, WhatsApp } from "@/components/icons";
+import { ArrowUpRight, Download, Mail, MapPin, Phone, WhatsApp } from "@/components/icons";
 import ContactForm from "@/components/ContactForm";
 import CopyButton from "@/components/CopyButton";
 import MatrixRain from "@/components/MatrixRain";
@@ -75,6 +75,10 @@ export default function Contact() {
               <a href="#work" className="btn btn--ghost">
                 Revisit work
                 <ArrowUpRight size={15} />
+              </a>
+              <a href={profile.cv} download className="btn btn--ghost">
+                <Download size={15} />
+                Download CV
               </a>
             </div>
           </div>

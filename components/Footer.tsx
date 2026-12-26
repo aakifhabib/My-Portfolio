@@ -1,5 +1,5 @@
 import { nav, profile } from "@/lib/content";
-import { ArrowUp, Asterisk, Mail, Phone, WhatsApp } from "@/components/icons";
+import { ArrowUp, Asterisk, Download, Mail, Phone, WhatsApp } from "@/components/icons";
 
 export default function Footer() {
   const year = new Date().getFullYear();
@@ -45,6 +45,9 @@ export default function Footer() {
         <div className="footer-bottom" data-reveal style={{ ["--d" as string]: "120ms" }}>
           <span>© {year} Muhammad Aakif — Rawalpindi, Pakistan</span>
           <span>Designed &amp; built from scratch · Next.js</span>
+          <a href={profile.cv} download>
+            Download CV <Download size={13} />
+          </a>
           <a href="#top">
             Back to top <ArrowUp size={13} />
           </a>

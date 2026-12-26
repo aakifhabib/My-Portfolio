@@ -10,7 +10,7 @@ import { facts, principles } from "@/lib/content";
 
 /** The opening sentence of the About copy, verbatim. */
 export const ABOUT_SENTENCE =
-  "I'm 21, born on New Year's Day — which probably explains the urge to start fresh every January. I grew up taking things apart to see how they work. Five years ago I started on a customer support desk, where I learned that good products are mostly about listening. That took me into digital marketing, then into design and development, and now into artificial intelligence — building agents and automations that quietly do the boring parts.";
+  "I'm 21, born on New Year's Day — which probably explains the urge to start fresh every January. I grew up taking things apart to see how they work. Five years ago I started on a customer support desk, where I learned that good products are mostly about listening. I went on to run a 40-person team at Hackta Connect — training agents, tracking KPIs, and lifting productivity 25%. That took me into digital marketing, then into design and development, and now into artificial intelligence — building agents and automations that quietly do the boring parts.";
 
 /** Four notes that surface while the sentence scatters. */
 export type AboutNote = {
@@ -29,7 +29,7 @@ export const ABOUT_NOTES: AboutNote[] = [
   {
     index: "04",
     title: "English · Urdu",
-    text: "Fluent in both, which helps when the brief is half English and half اردو.",
+    text: "Urdu native, English proficient — which helps when the brief is half English and half اردو.",
     x: 82,
     y: 74,
   },

@@ -11,11 +11,12 @@ export const profile = {
   phoneHref: "tel:+923329938777",
   whatsapp: "https://wa.me/923329938777",
   github: "https://github.com/aakifhabib",
-  location: "Rawalpindi, Punjab, Pakistan",
+  location: "Muslimabad Town, Rawalpindi, Punjab, Pakistan",
   locationShort: "Rawalpindi, PK",
   coordinates: "33.59° N · 73.05° E",
   age: "21",
   availability: "Open to freelance & full-time work",
+  cv: "/cv/muhammad-aakif-cv.pdf",
 } as const;
 
 export const nav = [
@@ -36,6 +37,8 @@ export const tickerItems = [
   "Next.js & React",
   "Automation",
   "UI / UX",
+  "Team leadership",
+  "Customer service",
   "English & Urdu",
 ];
 
@@ -44,11 +47,13 @@ export const tickerItems = [
 /* ------------------------------------------------------------------ */
 
 export const facts = [
-  { label: "Based in", value: "Rawalpindi, Pakistan" },
+  { label: "Based in", value: "Muslimabad Town, Rawalpindi" },
   { label: "Age", value: "21 · born 1 January" },
-  { label: "Languages", value: "English · Urdu" },
+  { label: "Languages", value: "Urdu (native) · English (proficient)" },
   { label: "Experience", value: "5+ years, multi-field" },
   { label: "Focus", value: "Web · Apps · AI" },
+  { label: "Education", value: "F.Sc 2021–23 · FIC, PAF Base Nur Khan" },
+  { label: "Certifications", value: "Office 365 · Amazon (6 mo) · Google Sheets" },
   { label: "Status", value: "Open to projects", live: true },
 ];
 
@@ -232,16 +237,26 @@ export const projects: Project[] = [
 /* Journey & toolkit                                                   */
 /* ------------------------------------------------------------------ */
 
-export const journey = [
+export type JourneyStep = {
+  index: string;
+  title: string;
+  /** Employer + role, for the chapters that were jobs rather than practice. */
+  org?: string;
+  text: string;
+};
+
+export const journey: JourneyStep[] = [
   {
     index: "01",
-    title: "Support desks",
-    text: "Five years ago I started where every business meets its customers: support. Answering tickets taught me to listen closely, stay calm and spot the pattern behind every complaint.",
+    title: "Support & sales floor",
+    org: "RMS Global · Sales Executive",
+    text: "I started behind a desk — data entry and office systems, with accuracy up 25% — then spent a year on the phones at RMS Global. Inbound and outbound calls, objections handled, sales closed against daily targets, and a 50% repeat-business rate built one honest conversation at a time.",
   },
   {
     index: "02",
-    title: "Growth & marketing",
-    text: "I moved into digital marketing — campaigns, content and SEO — and learned what makes people click, trust and come back.",
+    title: "Leading a team",
+    org: "Hackta Connect · Trainer → Manager",
+    text: "Promoted from Trainer to Manager in eight months, running daily operations for 40+ agents. I built the training programs that lifted performance 30%, coached the floor to a 25% productivity gain, and kept KPIs, quality checks and reports honest.",
   },
   {
     index: "03",
@@ -286,13 +301,18 @@ export const stack = [
     title: "Growth & ops",
     items: ["SEO", "Digital marketing", "Content", "Analytics", "Customer support", "CRM workflows"],
   },
+  {
+    index: "07",
+    title: "People & ops",
+    items: ["Customer relations", "Sales closing", "Team leadership", "Training & coaching", "Communication", "Time management"],
+  },
 ];
 
 export const stats = [
   { value: "5+", label: "Years of experience" },
   { value: "5+", label: "Products designed & shipped" },
-  { value: "2", label: "Languages — English & Urdu" },
-  { value: "3", label: "Disciplines — design, code, AI" },
+  { value: "40+", label: "Agents led & coached" },
+  { value: "50%", label: "Repeat business built" },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -332,6 +352,10 @@ export const faqs: FaqItem[] = [
   {
     q: "What happens after launch?",
     a: "Every project ships with a short handover document and a warranty window for anything that slips through in the first weeks. After that, an optional monthly retainer covers updates, monitoring, new features and the small improvements that always show up once real users arrive.",
+  },
+  {
+    q: "What did you do before building products?",
+    a: "I spent years in customer service and operations: data entry and office systems, a year as a call-centre sales executive at RMS Global where I built a 50% repeat-business rate, then Trainer to Manager at Hackta Connect — running daily operations for 40+ agents, building the training programs and lifting productivity 25%. That background is why I build products real people can actually use, and why I communicate clearly, hit deadlines and keep records straight.",
   },
   {
     q: "How do I start a project?",
