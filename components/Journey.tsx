@@ -32,32 +32,28 @@ export default function Journey() {
               </p>
 
               <div className="stats">
-                {stats.map((stat, i) => (
-                  <div
-                    className="stat"
-                    key={stat.label}
-                    data-tilt
-                    data-reveal
-                    style={{ ["--d" as string]: `${i * 70}ms` }}
-                  >
-                    <span className="stat-spot" aria-hidden="true" />
-                    <b>
-                      {stat.value.includes("+") ? (
-                        <>
-                          <span className="count" data-count={stat.value.replace("+", "")}>
-                            {stat.value.replace("+", "")}
-                          </span>
-                          <span>+</span>
-                        </>
-                      ) : (
-                        <span className="count" data-count={stat.value}>
-                          {stat.value}
+                {stats.map((stat, i) => {
+                  const suffix = stat.value.includes("+") ? "+" : stat.value.includes("%") ? "%" : "";
+                  const num = stat.value.replace(/[^0-9]/g, "");
+                  return (
+                    <div
+                      className="stat"
+                      key={stat.label}
+                      data-tilt
+                      data-reveal
+                      style={{ ["--d" as string]: `${i * 70}ms` }}
+                    >
+                      <span className="stat-spot" aria-hidden="true" />
+                      <b>
+                        <span className="count" data-count={num}>
+                          {num}
                         </span>
-                      )}
-                    </b>
-                    <small>{stat.label}</small>
-                  </div>
-                ))}
+                        {suffix ? <span>{suffix}</span> : null}
+                      </b>
+                      <small>{stat.label}</small>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
@@ -77,6 +73,7 @@ export default function Journey() {
                     <span className="spot" aria-hidden="true" />
                     <span className="n">{step.index}</span>
                     <div>
+                      {step.org ? <span className="timeline-org">{step.org}</span> : null}
                       <h3>{step.title}</h3>
                       <p>{step.text}</p>
                     </div>

@@ -1,4 +1,5 @@
-import { facts } from "@/lib/content";
+import { facts, profile } from "@/lib/content";
+import { Download } from "@/components/icons";
 import AboutScene from "@/components/AboutScene";
 
 export default function About() {
@@ -33,6 +34,14 @@ export default function About() {
             </div>
           ))}
         </dl>
+
+        <div className="about-actions" data-reveal>
+          <a href={profile.cv} download className="btn btn--ghost">
+            <Download size={15} />
+            Download CV
+          </a>
+          <span className="about-actions-note">One page · PDF</span>
+        </div>
       </div>
     </section>
   );

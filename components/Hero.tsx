@@ -36,7 +36,7 @@ export default function Hero() {
           <p className="hero-lede">
             I&apos;m <strong>Muhammad Aakif</strong> — a designer and developer from Rawalpindi, Pakistan. For five
             years I&apos;ve turned ideas into fast websites, useful apps, working AI agents and spreadsheets that
-            actually behave.
+            actually behave — building on years of customer service and leading a 40-person team.
           </p>
 
           <div className="hero-actions">
