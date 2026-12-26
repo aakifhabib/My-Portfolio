@@ -27,17 +27,17 @@ export default function Hero() {
           </p>
 
           <h1 id="hero-title" className="display">
-            <span className="line" style={{ ["--i" as string]: 0 }}>I design &amp; build</span>
+            <span className="line" style={{ ["--i" as string]: 0 }}>I build &amp; design</span>
             <span className="line" style={{ ["--i" as string]: 1 }}>
-              digital products <em>with AI.</em>
+              websites <em>that sell.</em>
             </span>
           </h1>
 
           <p className="hero-lede">
-            I&apos;m <strong>Muhammad Aakif</strong>, a web developer, designer and digital marketer from Rawalpindi,
-            Pakistan. Five years in sales, customer service and team leadership shaped how I work: a 50%
-            repeat-business rate on the phones, 40+ agents led as a manager, and a 25% productivity lift. Now that
-            discipline goes into websites, apps, spreadsheets and AI agents people actually use.
+            I&apos;m <strong>Muhammad Aakif</strong>, a web developer, web designer, digital marketer and sales
+            executive from Rawalpindi, Pakistan. I design and build websites, then help them bring in customers:
+            five years in sales and customer service, a 50% repeat-business rate on the phones, and 40+ agents led
+            as a manager. I also use AI to build agents and automations.
           </p>
 
           <div className="hero-actions">
